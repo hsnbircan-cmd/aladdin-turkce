@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#185a9d" />
+    <meta
+      name="description"
+      content="Aladdin Türkçe — Bilimsel Süreç Becerileri ve Sürdürülebilir Enerji Tasarım Platformu"
+    />
+    <link rel="apple-touch-icon" href="aladdin-logo.png" />
+    <style>
+      * {
+        margin: 0;
+      }
+      .loader-wrapper {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .loader {
+        border: 16px solid #f3f3f3;
+        border-top: 16px solid #185a9d;
+        border-right: 16px solid #16a34a;
+        border-bottom: 16px solid #ea580c;
+        border-left: 16px solid #0f766e;
+        border-radius: 50%;
+        width: 180px;
+        height: 180px;
+        animation: spin 2s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+    <title>Aladdin Türkçe — Bilimsel Süreç ve Enerji Tasarım Platformu</title>
+    <script type="module" crossorigin src="./assets/index-DBsVsm3N-t9.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-SLFDbiPY.css">
+  <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+  <body>
+    <noscript>Bu uygulamayı çalıştırmak için JavaScript etkinleştirilmelidir.</noscript>
+    <div id="root">
+      <div class="loader-wrapper">
+        <div class="loader"></div>
+        <div style="position: absolute; left: 50%; transform: translate(-50%, 140px)"><h3>YÜKLENİYOR...</h3></div>
+        <div style="position: absolute; left: 50%; transform: translateX(-50%)">
+          <img alt="Aladdin Logo" src="aladdin-logo.png" />
+        </div>
+        <div style="position: absolute; left: 50%; transform: translate(-50%, -170px)">
+          <img alt="IFI Logo" src="ifi-logo.png" />
+        </div>
+      </div>
+    </div>
+    <input type="file" id="file-dialog" accept=".ala,.ald" style="display: none" />
+  </body>
+</html>
