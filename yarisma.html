@@ -447,6 +447,7 @@
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" id="btn-sound" title="Sesi Aç / Kapat">🔊 Ses Açık</button>
       <button class="btn btn-ghost btn-sm" id="btn-nav-home">🏠 Ana Menü</button>
+      <button class="btn btn-ghost btn-sm" id="btn-nav-wordwall" style="background:rgba(14,165,233,0.45);">🎮 Wordwall Etkinlikleri</button>
       <button class="btn btn-ghost btn-sm" id="btn-nav-editor">🔒 Soru Yönetimi</button>
       <button class="btn btn-ghost btn-sm" id="btn-back-aladdin">← Aladdin'e Dön</button>
     </div>
@@ -535,6 +536,16 @@
           </div>
           <div id="host-err" class="alert alert-err hidden"></div>
           <button class="btn btn-amber" id="btn-create-live">📡 Canlı Oda Oluştur</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px 20px; margin-bottom:14px; background:linear-gradient(135deg,#0f766e,#0284c7); color:#fff;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong style="font-size:17px;">🎮 Wordwall Tarzı Etkileşimli Etkinlikler</strong>
+            <div style="font-size:13px; opacity:0.92; margin-top:2px;">🔗 Eşleştirme · 📦 Grup Sıralama · ✏️ Boşluk Doldurma · ✅ Doğru/Yanlış · 🎡 Rastgele Çark</div>
+          </div>
+          <button class="btn btn-light" id="btn-open-wordwall">▶ Etkinlikleri Aç</button>
         </div>
       </div>
 
@@ -1878,6 +1889,8 @@
     }
 
     $('btn-nav-home').onclick = () => { stopAllTimers(); host = null; stu = null; showView('view-home'); };
+    $('btn-nav-wordwall').onclick = () => { stopAllTimers(); location.href = './etkinlikler.html' + location.search; };
+    $('btn-open-wordwall').onclick = () => { stopAllTimers(); location.href = './etkinlikler.html' + location.search; };
     $('btn-nav-editor').onclick = openEditorGuarded;
     $('btn-open-editor-2').onclick = openEditorGuarded;
     $('btn-tauth-ok').onclick = submitTeacherCode;

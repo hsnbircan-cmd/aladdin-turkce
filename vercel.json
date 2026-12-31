@@ -6,11 +6,13 @@
   "rewrites": [
     { "source": "/yarisma", "destination": "/yarisma.html" },
     { "source": "/yarisma/", "destination": "/yarisma.html" },
+    { "source": "/etkinlikler", "destination": "/etkinlikler.html" },
+    { "source": "/etkinlikler/", "destination": "/etkinlikler.html" },
     { "source": "/((?!api/|assets/|fonts/|.*\\..*).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/(index.html|yarisma.html|sw.js|registerSW.js)",
+      "source": "/(index.html|yarisma.html|etkinlikler.html|sw.js|registerSW.js)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]

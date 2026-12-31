@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aladdin Wordwall Etkinlikleri — Etkileşimli Oyunlar</title>
+  <link rel="icon" href="./favicon.ico" />
+  <style>
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1e3a5f;
+      --bg-3: #0f766e;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-d: #0369a1;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, var(--bg-3), var(--bg-2) 50%, var(--bg-1) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; background: #fff; padding: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: transform .08s, filter .15s, background .15s;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.26); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-d); }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 0 #15803d; }
+    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 0 #5b21b6; }
+    .btn-amber { background: var(--amber); color: #fff; box-shadow: 0 4px 0 #b45309; }
+    .btn-danger { background: var(--red); color: #fff; box-shadow: 0 4px 0 #991b1b; }
+    .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-light:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; box-shadow: none; }
+
+    main {
+      flex: 1; width: 100%; max-width: 1100px; margin: 0 auto;
+      padding: 20px 16px 36px; display: flex; flex-direction: column;
+    }
+    .hidden { display: none !important; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: 0 16px 38px rgba(0,0,0,0.26); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Home Menu */
+    .hero { text-align: center; color: #fff; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(24px, 4vw, 35px); font-weight: 900; margin-bottom: 6px; }
+    .hero p { color: rgba(255,255,255,0.85); font-size: 15px; }
+    .act-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+    }
+    .act-card {
+      background: #fff; border-radius: 16px; padding: 20px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.22);
+      display: flex; flex-direction: column; gap: 8px;
+      border-top: 6px solid var(--primary);
+      cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .act-card:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(0,0,0,0.3); }
+    .act-card.c-match { border-top-color: #0284c7; }
+    .act-card.c-sort { border-top-color: #16a34a; }
+    .act-card.c-fill { border-top-color: #d97706; }
+    .act-card.c-tf { border-top-color: #dc2626; }
+    .act-card.c-wheel { border-top-color: #7c3aed; }
+    .act-icon { font-size: 36px; line-height: 1; }
+    .act-card h2 { font-size: 18px; font-weight: 800; }
+    .act-card p { font-size: 13px; color: var(--muted); line-height: 1.45; flex: 1; }
+    .act-tag { font-size: 11.5px; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 3px 9px; border-radius: 999px; align-self: flex-start; }
+
+    /* Tabs / Set switcher */
+    .seg-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .seg-btn {
+      padding: 7px 14px; border-radius: 999px; border: 2px solid #cbd5e1;
+      background: #f8fafc; color: #334155; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .seg-btn.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0;
+    }
+    .badge { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+    .result-banner {
+      margin-top: 14px; padding: 14px 18px; border-radius: 12px; font-weight: 800; font-size: 15px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .result-banner.ok { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+    .result-banner.warn { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+
+    /* 1. MATCH UP */
+    .match-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+    @media (max-width: 720px) { .match-grid { grid-template-columns: 1fr; } }
+    .match-col-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .match-term {
+      background: #e0f2fe; border: 2px solid #7dd3fc; color: #0c4a6e;
+      padding: 12px 14px; border-radius: 11px; font-weight: 800; font-size: 14.5px;
+      margin-bottom: 8px; cursor: grab; user-select: none; transition: all .12s;
+    }
+    .match-term.selected { border-color: #7c3aed; background: #ede9fe; color: #4c1d95; transform: scale(1.02); box-shadow: 0 0 0 3px rgba(124,58,237,0.25); }
+    .match-term.placed { opacity: 0.42; }
+    .match-row {
+      display: flex; align-items: stretch; gap: 10px; margin-bottom: 10px;
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px;
+    }
+    .match-slot {
+      min-width: 155px; max-width: 190px; border: 2px dashed #94a3b8; border-radius: 9px;
+      padding: 8px 10px; display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 13.5px; font-weight: 800; color: #64748b; background: #fff; cursor: pointer;
+      transition: all .12s;
+    }
+    .match-slot.over { border-color: #7c3aed; background: #f5f3ff; }
+    .match-slot.filled { border-style: solid; border-color: #0284c7; background: #e0f2fe; color: #0c4a6e; }
+    .match-slot.right { border-color: #16a34a !important; background: #dcfce7 !important; color: #166534 !important; }
+    .match-slot.wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #991b1b !important; }
+    .match-def { flex: 1; font-size: 14px; line-height: 1.45; color: #1e293b; display: flex; align-items: center; }
+
+    /* 2. GROUP SORT */
+    .sort-pool {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 14px;
+      background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; min-height: 68px; margin-bottom: 16px;
+    }
+    .sort-chip {
+      background: #fff; border: 2px solid #0284c7; color: #0f172a;
+      padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
+      cursor: grab; user-select: none; box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+    .sort-chip.selected { background: #ede9fe; border-color: #7c3aed; color: #4c1d95; box-shadow: 0 0 0 3px rgba(124,58,237,0.25); }
+    .sort-chip.right { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .sort-chip.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .sort-buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .sort-bucket {
+      background: #f8fafc; border: 3px solid #cbd5e1; border-radius: 14px; padding: 12px;
+      min-height: 175px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+    }
+    .sort-bucket.over { border-color: #7c3aed; background: #f5f3ff; }
+    .bucket-head {
+      padding: 8px 12px; border-radius: 9px; color: #fff; font-weight: 800; font-size: 15px; text-align: center;
+    }
+    .bucket-items { display: flex; flex-wrap: wrap; gap: 7px; align-content: flex-start; flex: 1; }
+
+    /* 3. MISSING WORD */
+    .word-bank {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+      background: #fefce8; border: 2px solid #fde047; border-radius: 12px; margin-bottom: 16px;
+    }
+    .word-pill {
+      background: #fff; border: 2px solid #d97706; color: #92400e;
+      padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 14px;
+      cursor: grab; user-select: none;
+    }
+    .word-pill.selected { background: #d97706; color: #fff; }
+    .word-pill.used { opacity: 0.35; }
+    .fill-sentence {
+      background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 10px; font-size: 15.5px; line-height: 1.7;
+    }
+    .blank-slot {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 135px; padding: 2px 12px; margin: 0 4px;
+      border-bottom: 3px solid #0284c7; background: #e0f2fe; color: #0369a1;
+      border-radius: 6px; font-weight: 800; cursor: pointer; vertical-align: baseline;
+    }
+    .blank-slot.empty { background: #fff; border: 2px dashed #94a3b8; color: #94a3b8; font-weight: 600; }
+    .blank-slot.right { background: #dcfce7; border: 2px solid #16a34a; color: #166534; }
+    .blank-slot.wrong { background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; }
+
+    /* 4. TRUE / FALSE */
+    .tf-stage { text-align: center; padding: 10px 0; }
+    .tf-timer {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 62px; height: 62px; border-radius: 50%; background: #0284c7; color: #fff;
+      font-size: 24px; font-weight: 900; margin-bottom: 14px;
+    }
+    .tf-timer.urgent { background: #dc2626; }
+    .tf-statement {
+      font-size: clamp(20px, 3vw, 28px); font-weight: 800; color: #0f172a;
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px;
+      padding: 26px 22px; margin-bottom: 18px; line-height: 1.4;
+    }
+    .tf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 0 auto; }
+    .tf-btn {
+      padding: 22px; border: none; border-radius: 14px; font-size: 22px; font-weight: 900;
+      color: #fff; cursor: pointer; font-family: inherit;
+    }
+    .tf-btn.yes { background: #16a34a; box-shadow: 0 5px 0 #15803d; }
+    .tf-btn.no { background: #dc2626; box-shadow: 0 5px 0 #991b1b; }
+    .tf-btn:disabled { opacity: 0.55; cursor: default; }
+
+    /* 5. RANDOM WHEEL */
+    .wheel-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
+    @media (max-width: 820px) { .wheel-layout { grid-template-columns: 1fr; } }
+    .wheel-box { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .wheel-pointer {
+      width: 0; height: 0;
+      border-left: 16px solid transparent; border-right: 16px solid transparent;
+      border-top: 28px solid #dc2626;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+      margin-bottom: -10px; z-index: 3;
+    }
+    #wheel-canvas { max-width: 100%; height: auto; cursor: pointer; }
+    .wheel-result {
+      background: #f5f3ff; border: 2px solid #c4b5fd; border-radius: 14px;
+      padding: 18px; min-height: 160px; display: flex; flex-direction: column; gap: 10px;
+    }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./aladdin-logo.png" alt="Aladdin" onerror="this.style.display='none'" />
+      <span>Aladdin Wordwall Etkinlikleri</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-sound">🔊 Ses Açık</button>
+      <button class="btn btn-ghost btn-sm" id="btn-home">🏠 Etkinlikler</button>
+      <button class="btn btn-ghost btn-sm" id="btn-to-kahoot">🏆 Kahoot Yarışması</button>
+      <button class="btn btn-ghost btn-sm" id="btn-back-aladdin">← Aladdin'e Dön</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HOME ==================== -->
+    <section id="view-home">
+      <div class="hero">
+        <h1>🎮 Wordwall Tarzı Etkileşimli Bilim Etkinlikleri</h1>
+        <p>Sürükle-bırak veya dokunarak oyna — her oyunda sorular ve kartlar otomatik karışır!</p>
+      </div>
+      <div class="act-grid">
+        <div class="act-card c-match" data-open="match">
+          <div class="act-icon">🔗</div>
+          <span class="act-tag">3 Farklı Set</span>
+          <h2>Eşleştirme</h2>
+          <p>Güneş enerjisi, bilimsel süreç ve Aladdin kavramlarını doğru tanımlarıyla eşleştir.</p>
+          <button class="btn btn-primary btn-sm">▶ Başla</button>
+        </div>
+        <div class="act-card c-sort" data-open="sort">
+          <div class="act-icon">📦</div>
+          <span class="act-tag">3 Farklı Set</span>
+          <h2>Grup Sıralama</h2>
+          <p>Kartları doğru kategorilere ayır: Üretimi Artırır/Azaltır, Değişken Türleri, Albedo.</p>
+          <button class="btn btn-green btn-sm">▶ Başla</button>
+        </div>
+        <div class="act-card c-fill" data-open="fill">
+          <div class="act-icon">✏️</div>
+          <span class="act-tag">2 Farklı Set</span>
+          <h2>Boşluk Doldurma</h2>
+          <p>Bilimsel cümlelerdeki eksik kavramları kelime bankasından seçip boşluklara yerleştir.</p>
+          <button class="btn btn-amber btn-sm">▶ Başla</button>
+        </div>
+        <div class="act-card c-tf" data-open="tf">
+          <div class="act-icon">✅</div>
+          <span class="act-tag">16 Yargı · Süreli</span>
+          <h2>Doğru / Yanlış</h2>
+          <p>10 saniyelik hızlı turda bilimsel yargıların doğru mu yanlış mı olduğunu yakala, seri yap!</p>
+          <button class="btn btn-danger btn-sm">▶ Başla</button>
+        </div>
+        <div class="act-card c-wheel" data-open="wheel">
+          <div class="act-icon">🎡</div>
+          <span class="act-tag">Akıllı Tahta Favorisi</span>
+          <h2>Rastgele Çark</h2>
+          <p>Sınıfta çarkı çevir, gelen kavramı veya soruyu yanıtla, dilimi çıkar ya da kendi listeni ekle!</p>
+          <button class="btn btn-purple btn-sm">▶ Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. MATCH UP ==================== -->
+    <section id="view-match" class="card hidden">
+      <div class="hud-bar">
+        <div>
+          <h2 style="font-size:20px; font-weight:900;">🔗 Eşleştirme (Match Up)</h2>
+          <div style="font-size:12.5px; color:var(--muted);">Soldaki kavrama tıklayıp (veya sürükleyip) sağdaki uygun kutuya bırakın.</div>
+        </div>
+        <div class="row">
+          <span class="badge" id="match-timer">⏱️ 00:00</span>
+          <button class="btn btn-primary btn-sm" id="btn-match-check">✓ Yanıtları Kontrol Et</button>
+          <button class="btn btn-light btn-sm" id="btn-match-shuffle">🔀 Yeniden Karıştır</button>
+        </div>
+      </div>
+      <div class="seg-bar" id="match-sets"></div>
+      <div class="match-grid">
+        <div>
+          <div class="match-col-title">Kavramlar</div>
+          <div id="match-terms"></div>
+        </div>
+        <div>
+          <div class="match-col-title">Tanımlar (Eşleştirme Kutuları)</div>
+          <div id="match-defs"></div>
+        </div>
+      </div>
+      <div id="match-result" class="result-banner hidden"></div>
+    </section>
+
+    <!-- ==================== 2. GROUP SORT ==================== -->
+    <section id="view-sort" class="card hidden">
+      <div class="hud-bar">
+        <div>
+          <h2 style="font-size:20px; font-weight:900;">📦 Grup Sıralama (Group Sort)</h2>
+          <div style="font-size:12.5px; color:var(--muted);" id="sort-hint">Kartları sürükleyerek veya tıklayıp ardından hedef kutuya tıklayarak ayırın.</div>
+        </div>
+        <div class="row">
+          <span class="badge" id="sort-count">Kalan: 0</span>
+          <button class="btn btn-green btn-sm" id="btn-sort-check">✓ Kontrol Et</button>
+          <button class="btn btn-light btn-sm" id="btn-sort-reset">🔀 Yeniden Başlat</button>
+        </div>
+      </div>
+      <div class="seg-bar" id="sort-sets"></div>
+      <div class="sort-pool" id="sort-pool"></div>
+      <div class="sort-buckets" id="sort-buckets"></div>
+      <div id="sort-result" class="result-banner hidden"></div>
+    </section>
+
+    <!-- ==================== 3. MISSING WORD ==================== -->
+    <section id="view-fill" class="card hidden">
+      <div class="hud-bar">
+        <div>
+          <h2 style="font-size:20px; font-weight:900;">✏️ Boşluk Doldurma (Missing Word)</h2>
+          <div style="font-size:12.5px; color:var(--muted);">Kelime bankasından bir kelime seçip (veya sürükleyip) cümledeki boşluğa tıklayın.</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-amber btn-sm" id="btn-fill-check">✓ Kontrol Et</button>
+          <button class="btn btn-light btn-sm" id="btn-fill-reset">🔀 Yeniden Başlat</button>
+        </div>
+      </div>
+      <div class="seg-bar" id="fill-sets"></div>
+      <div class="word-bank" id="fill-bank"></div>
+      <div id="fill-sentences"></div>
+      <div id="fill-result" class="result-banner hidden"></div>
+    </section>
+
+    <!-- ==================== 4. TRUE / FALSE ==================== -->
+    <section id="view-tf" class="card hidden">
+      <div class="hud-bar">
+        <h2 style="font-size:20px; font-weight:900;">✅ Doğru / Yanlış — Hızlı Tur</h2>
+        <div class="row">
+          <span class="badge" id="tf-progress">1 / 10</span>
+          <span class="badge" id="tf-score">⭐ 0 Puan</span>
+          <button class="btn btn-light btn-sm" id="btn-tf-restart">🔄 Yeni Tur</button>
+        </div>
+      </div>
+      <div id="tf-play" class="tf-stage">
+        <div class="tf-timer" id="tf-timer">10</div>
+        <div class="tf-statement" id="tf-statement"></div>
+        <div class="tf-btns">
+          <button class="tf-btn yes" id="btn-tf-true">✅ DOĞRU</button>
+          <button class="tf-btn no" id="btn-tf-false">❌ YANLIŞ</button>
+        </div>
+        <div id="tf-feedback" class="result-banner hidden" style="margin-top:16px; text-align:left;"></div>
+      </div>
+      <div id="tf-done" class="hidden" style="text-align:center; padding:24px 10px;">
+        <div style="font-size:52px;">🏆</div>
+        <h3 style="font-size:26px; font-weight:900; margin:8px 0;" id="tf-done-title">Tur Tamamlandı!</h3>
+        <p style="color:var(--muted); font-size:16px; margin-bottom:16px;" id="tf-done-sub"></p>
+        <button class="btn btn-primary" id="btn-tf-again">🔄 Yeni Karışık Tur Başlat</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. RANDOM WHEEL ==================== -->
+    <section id="view-wheel" class="card hidden">
+      <div class="hud-bar">
+        <div>
+          <h2 style="font-size:20px; font-weight:900;">🎡 Rastgele Çark (Random Wheel)</h2>
+          <div style="font-size:12.5px; color:var(--muted);">Akıllı tahtada çarkı çevirin, gelen soruyu veya kavramı sınıfla tartışın!</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-light btn-sm" id="btn-wheel-reset">↺ Tüm Dilimleri Geri Yükle</button>
+        </div>
+      </div>
+      <div class="seg-bar" id="wheel-sets"></div>
+      <div class="wheel-layout">
+        <div class="wheel-box">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="420" height="420"></canvas>
+          <button class="btn btn-purple" id="btn-wheel-spin" style="margin-top:14px; font-size:17px; padding:12px 34px;">🎡 ÇARKI ÇEVİR!</button>
+        </div>
+        <div>
+          <div class="wheel-result" id="wheel-result">
+            <div style="font-size:13px; font-weight:800; color:#6d28d9;">SEÇİLEN DİLİM</div>
+            <div style="font-size:22px; font-weight:900; color:#1e1b4b;" id="wheel-picked">Çarkı çevirmek için düğmeye basın!</div>
+            <div id="wheel-answer-box" class="hidden" style="background:#dcfce7; border:1px solid #86efac; color:#166534; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:600;"></div>
+            <div class="row" style="margin-top:auto;">
+              <button class="btn btn-green btn-sm hidden" id="btn-wheel-show-ans">👁️ Cevabı / Tanımı Göster</button>
+              <button class="btn btn-danger btn-sm hidden" id="btn-wheel-remove">✕ Bu Dilimi Çarktan Çıkar</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px;">
+            <label style="font-size:12.5px; font-weight:800; color:#334155; display:block; margin-bottom:6px;">Özel Liste (Her satıra 1 öğrenci adı veya soru yazıp çarka aktarabilirsiniz):</label>
+            <textarea id="wheel-custom-txt" rows="3" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:13px;" placeholder="Örn:&#10;Ali&#10;Ayşe&#10;Mehmet&#10;Zeynep"></textarea>
+            <button class="btn btn-light btn-sm" id="btn-wheel-apply-custom" style="margin-top:6px;">✓ Özel Listeyi Çarka Uygula</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const isEmbedded = params.get('embed') === '1' || window.self !== window.top;
+    let soundOn = true, audioCtx = null;
+
+    function playTone(freq, dur = 0.11, type = 'triangle', gainVal = 0.12, delay = 0) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(gainVal, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur);
+      } catch {}
+    }
+    const sfx = {
+      ok: () => { playTone(523, .1, 'triangle', .13, 0); playTone(659, .12, 'triangle', .13, .08); playTone(784, .18, 'triangle', .14, .16); },
+      bad: () => { playTone(230, .16, 'sawtooth', .07, 0); playTone(175, .22, 'sawtooth', .07, .14); },
+      pop: () => playTone(620, .05, 'sine', .07, 0),
+      tick: () => playTone(900, .03, 'sine', .05, 0)
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function launchConfetti() {
+      const cv = $('confetti-canvas'), ctx = cv.getContext('2d');
+      cv.width = window.innerWidth; cv.height = window.innerHeight;
+      const colors = ['#0284c7','#16a34a','#d97706','#dc2626','#7c3aed','#ffffff'];
+      const parts = Array.from({ length: 100 }, () => ({
+        x: Math.random() * cv.width, y: -20 - Math.random() * 180,
+        vx: (Math.random() - .5) * 4, vy: 2.5 + Math.random() * 4.5,
+        s: 6 + Math.random() * 6, r: Math.random() * 360, vr: (Math.random() - .5) * 10,
+        c: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let f = 0;
+      (function draw() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); ctx.restore();
+        }
+        if (++f < 140) requestAnimationFrame(draw); else ctx.clearRect(0, 0, cv.width, cv.height);
+      })();
+    }
+
+    // ==================== NAVIGATION ====================
+    let matchTimerId = null, tfTimerId = null;
+    function stopTimers() { clearInterval(matchTimerId); clearInterval(tfTimerId); }
+    function openView(name) {
+      stopTimers();
+      ['home','match','sort','fill','tf','wheel'].forEach(v => $('view-' + v).classList.toggle('hidden', v !== name));
+      if (name === 'match') initMatch(matchSetIdx);
+      if (name === 'sort') initSort(sortSetIdx);
+      if (name === 'fill') initFill(fillSetIdx);
+      if (name === 'tf') startTf();
+      if (name === 'wheel') initWheel(wheelSetIdx);
+    }
+
+    // ==================== 1. MATCH UP ====================
+    const MATCH_SETS = [
+      {
+        title: 'Güneş Enerjisi Kavramları',
+        pairs: [
+          { id:'m1', term:'Eğim Açısı (Tilt)', def:'Güneş panelinin yatay zeminle yaptığı açıdır (0° yatay, 90° dik).' },
+          { id:'m2', term:'Azimut (Yön)', def:'Panelin yatay düzlemde hangi pusula yönüne (güney, doğu vb.) baktığını gösterir.' },
+          { id:'m3', term:'Albedo', def:'Bir yüzeyin üzerine düşen güneş ışığını geri yansıtma oranıdır (0 ile 1 arası).' },
+          { id:'m4', term:'kWh (Kilovat-saat)', def:'Üretilen veya tüketilen toplam elektrik enerjisi miktarını gösteren birimdir.' },
+          { id:'m5', term:'Gölgeleme', def:'Ağaç veya binaların güneş ışınlarını engelleyerek panel üretimini düşürmesidir.' },
+          { id:'m6', term:'Güneş Takip (Tracker)', def:'Paneli gün boyunca Güneş’e doğru döndürerek ışınları dik yakalayan sistemdir.' }
+        ]
+      },
+      {
+        title: 'Bilimsel Süreç Becerileri',
+        pairs: [
+          { id:'b1', term:'Bağımsız Değişken', def:'Deneyde araştırmacının bilerek ve kontrollü biçimde değiştirdiği faktördür.' },
+          { id:'b2', term:'Bağımlı Değişken', def:'Yapılan değişiklikten etkilenen ve deney sonucunda ölçülen değerdir.' },
+          { id:'b3', term:'Kontrol Değişkeni', def:'Deneyin adil olması için tüm denemelerde sabit tutulan koşullardır.' },
+          { id:'b4', term:'Hipotez', def:'Deney öncesinde değişkenler arasındaki ilişkiye dair kurulan test edilebilir tahmindir.' },
+          { id:'b5', term:'Bulgular', def:'Simülasyon veya deney sonunda toplanan tablolar, grafikler ve sayısal ölçüm verileridir.' },
+          { id:'b6', term:'Sonuç', def:'Elde edilen kanıtlara dayanarak hipotezin desteklenip desteklenmediğinin açıklanmasıdır.' }
+        ]
+      },
+      {
+        title: 'Aladdin 3B & Enerji Sistemleri',
+        pairs: [
+          { id:'a1', term:'Heliostat', def:'Güneş ışınlarını merkezdeki bir kule alıcısına yansıtarak odaklayan ayna sistemidir.' },
+          { id:'a2', term:'Işık Sensörü (kWh/m²)', def:'Birim alana (1 metrekareye) düşen güneş ışınımı enerjisini ölçen araçtır.' },
+          { id:'a3', term:'Batarya Depolama', def:'Gündüz üretilen fazla elektriği gece veya bulutlu saatler için saklayan birimdir.' },
+          { id:'a4', term:'Çift Yüzlü (Bifacial) Panel', def:'Hem üst yüzeyden doğrudan hem alt yüzeyden yansıyan ışığı toplayabilen paneldir.' },
+          { id:'a5', term:'Isı Yalıtımı', def:'Binanın kışın ısı kaybını, yazın ise aşırı ısınmasını azaltarak enerji tasarrufu sağlar.' },
+          { id:'a6', term:'Ayrıntılı Dağılım', def:'Birden fazla panelin bireysel elektrik üretimlerini grafik altında ayrı ayrı gösterir.' }
+        ]
+      }
+    ];
+    let matchSetIdx = 0, matchSelectedId = null, matchAssigned = {}, matchStart = 0, matchChecked = false;
+
+    function initMatch(idx) {
+      matchSetIdx = idx; matchSelectedId = null; matchAssigned = {}; matchChecked = false; matchStart = Date.now();
+      $('match-result').classList.add('hidden');
+      $('match-sets').innerHTML = MATCH_SETS.map((s, i) => `<button class="seg-btn ${i === idx ? 'active' : ''}" data-mset="${i}">${esc(s.title)}</button>`).join('');
+      $('match-sets').querySelectorAll('[data-mset]').forEach(b => b.onclick = () => initMatch(Number(b.dataset.mset)));
+
+      const pairs = MATCH_SETS[idx].pairs;
+      const shTerms = shuffle(pairs);
+      const shDefs = shuffle(pairs);
+
+      $('match-terms').innerHTML = shTerms.map(p => `<div class="match-term" draggable="true" data-tid="${p.id}">${esc(p.term)}</div>`).join('');
+      $('match-defs').innerHTML = shDefs.map(p => `
+        <div class="match-row">
+          <div class="match-slot" data-did="${p.id}">Buraya bırak / tıkla</div>
+          <div class="match-def">${esc(p.def)}</div>
+        </div>`).join('');
+
+      bindMatchEvents();
+      clearInterval(matchTimerId);
+      matchTimerId = setInterval(() => {
+        const sec = Math.floor((Date.now() - matchStart) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        $('match-timer').textContent = `⏱️ ${mm}:${ss}`;
+      }, 500);
+    }
+
+    function bindMatchEvents() {
+      $('match-terms').querySelectorAll('.match-term').forEach(el => {
+        el.onclick = () => {
+          if (matchChecked) return;
+          matchSelectedId = (matchSelectedId === el.dataset.tid) ? null : el.dataset.tid;
+          updateMatchUi();
+        };
+        el.ondragstart = (ev) => { ev.dataTransfer.setData('text/plain', el.dataset.tid); matchSelectedId = el.dataset.tid; };
+      });
+      $('match-defs').querySelectorAll('.match-slot').forEach(slot => {
+        slot.onclick = () => {
+          if (matchChecked) return;
+          const did = slot.dataset.did;
+          if (matchSelectedId) {
+            placeMatch(matchSelectedId, did);
+            matchSelectedId = null;
+            updateMatchUi();
+          } else if (matchAssigned[did]) {
+            delete matchAssigned[did];
+            sfx.pop();
+            updateMatchUi();
+          }
+        };
+        slot.ondragover = (ev) => { ev.preventDefault(); slot.classList.add('over'); };
+        slot.ondragleave = () => slot.classList.remove('over');
+        slot.ondrop = (ev) => {
+          ev.preventDefault(); slot.classList.remove('over');
+          if (matchChecked) return;
+          const tid = ev.dataTransfer.getData('text/plain') || matchSelectedId;
+          if (tid) { placeMatch(tid, slot.dataset.did); matchSelectedId = null; updateMatchUi(); }
+        };
+      });
+    }
+
+    function placeMatch(tid, did) {
+      for (const k of Object.keys(matchAssigned)) if (matchAssigned[k] === tid) delete matchAssigned[k];
+      matchAssigned[did] = tid;
+      sfx.pop();
+    }
+
+    function updateMatchUi() {
+      const pairs = MATCH_SETS[matchSetIdx].pairs;
+      const usedSet = new Set(Object.values(matchAssigned));
+      $('match-terms').querySelectorAll('.match-term').forEach(el => {
+        el.classList.toggle('selected', el.dataset.tid === matchSelectedId);
+        el.classList.toggle('placed', usedSet.has(el.dataset.tid));
+      });
+      $('match-defs').querySelectorAll('.match-slot').forEach(slot => {
+        const did = slot.dataset.did;
+        const tid = matchAssigned[did];
+        slot.classList.remove('filled', 'right', 'wrong');
+        if (tid) {
+          const item = pairs.find(p => p.id === tid);
+          slot.textContent = item ? item.term : '';
+          slot.classList.add('filled');
+          if (matchChecked) slot.classList.add(tid === did ? 'right' : 'wrong');
+        } else {
+          slot.textContent = 'Buraya bırak / tıkla';
+          if (matchChecked) slot.classList.add('wrong');
+        }
+      });
+    }
+
+    $('btn-match-check').onclick = () => {
+      const pairs = MATCH_SETS[matchSetIdx].pairs;
+      matchChecked = true;
+      clearInterval(matchTimerId);
+      let ok = 0;
+      pairs.forEach(p => { if (matchAssigned[p.id] === p.id) ok++; });
+      updateMatchUi();
+      const res = $('match-result');
+      res.className = `result-banner ${ok === pairs.length ? 'ok' : 'warn'}`;
+      res.innerHTML = `<span>${ok === pairs.length ? '🎉 Mükemmel! Tüm eşleştirmeler doğru!' : `📊 Sonuç: ${ok} / ${pairs.length} doğru.`}</span>
+        <button class="btn btn-light btn-sm" onclick="document.getElementById('btn-match-shuffle').click()">🔄 Tekrar Dene</button>`;
+      res.classList.remove('hidden');
+      if (ok === pairs.length) { sfx.ok(); launchConfetti(); } else sfx.bad();
+    };
+    $('btn-match-shuffle').onclick = () => initMatch(matchSetIdx);
+
+    // ==================== 2. GROUP SORT ====================
+    const SORT_SETS = [
+      {
+        title: 'Üretimi Artırır / Azaltır',
+        hint: 'Güneş panelinin elektrik üretimini ARTIRAN ve AZALTAN faktörleri doğru kutulara ayırın.',
+        buckets: [
+          { id:'up', label:'📈 Üretimi Artırır', color:'#16a34a' },
+          { id:'down', label:'📉 Üretimi Azaltır', color:'#dc2626' }
+        ],
+        items: [
+          { id:'s1', text:'Paneli Güneye yöneltmek', bucket:'up' },
+          { id:'s2', text:'Panel üzerine ağaç gölgesi düşmesi', bucket:'down' },
+          { id:'s3', text:'Güneş takip sistemi (tracker) kullanmak', bucket:'up' },
+          { id:'s4', text:'Panel sıralarını birbirine çok yakın dizmek', bucket:'down' },
+          { id:'s5', text:'Kışın paneli daha dik açıya getirmek', bucket:'up' },
+          { id:'s6', text:'Yazın panel yüzeyinin aşırı ısınması', bucket:'down' },
+          { id:'s7', text:'Çift yüzlü (bifacial) panel + açık renkli zemin', bucket:'up' },
+          { id:'s8', text:'Paneli Kuzeye çevirmek', bucket:'down' },
+          { id:'s9', text:'Işınların panele 90° dik gelmesi', bucket:'up' },
+          { id:'s10', text:'Panel üzerinde kalın toz/kir birikmesi', bucket:'down' }
+        ]
+      },
+      {
+        title: 'Değişken Türleri',
+        hint: 'Deney: "Güneş panelinin eğim açısı günlük elektrik üretimini nasıl etkiler?" — Kartları doğru değişken grubuna yerleştirin.',
+        buckets: [
+          { id:'ind', label:'🔧 Bağımsız Değişken', color:'#0284c7' },
+          { id:'dep', label:'📏 Bağımlı Değişken', color:'#7c3aed' },
+          { id:'ctrl', label:'🔒 Kontrol (Sabit)', color:'#d97706' }
+        ],
+        items: [
+          { id:'v1', text:'Panelin eğim açısı (15°, 30°, 45°)', bucket:'ind' },
+          { id:'v2', text:'Günlük elektrik üretimi (kWh)', bucket:'dep' },
+          { id:'v3', text:'Deneyin yapıldığı şehir (Ankara)', bucket:'ctrl' },
+          { id:'v4', text:'Seçilen tarih (21 Haziran)', bucket:'ctrl' },
+          { id:'v5', text:'Güneş panelinin modeli ve boyutu', bucket:'ctrl' },
+          { id:'v6', text:'Panelin baktığı pusula yönü (Güney)', bucket:'ctrl' },
+          { id:'v7', text:'Yıllık toplam PV enerjisi (kWh)', bucket:'dep' },
+          { id:'v8', text:'Panel sayısı (tüm denemelerde 1 adet)', bucket:'ctrl' }
+        ]
+      },
+      {
+        title: 'Yüksek / Düşük Albedo',
+        hint: 'Güneş ışığını çok yansıtan (Yüksek Albedo) ve çok soğuran (Düşük Albedo) yüzeyleri ayırın.',
+        buckets: [
+          { id:'hi', label:'☀️ Yüksek Albedo (Açık / Yansıtan)', color:'#0284c7' },
+          { id:'lo', label:'🌑 Düşük Albedo (Koyu / Soğuran)', color:'#334155' }
+        ],
+        items: [
+          { id:'al1', text:'Taze beyaz kar örtüsü', bucket:'hi' },
+          { id:'al2', text:'Koyu siyah asfalt yol', bucket:'lo' },
+          { id:'al3', text:'Beyaz boyalı serin çatı', bucket:'hi' },
+          { id:'al4', text:'Islak koyu kahverengi toprak', bucket:'lo' },
+          { id:'al5', text:'Açık renkli parlak beton zemin', bucket:'hi' },
+          { id:'al6', text:'Koyu yeşil sık orman', bucket:'lo' },
+          { id:'al7', text:'Parlak alüminyum / ayna yüzeyi', bucket:'hi' },
+          { id:'al8', text:'Koyu siyah çatı kiremiti', bucket:'lo' }
+        ]
+      }
+    ];
+    let sortSetIdx = 0, sortSelectedId = null, sortPlaced = {}, sortChecked = false;
+
+    function initSort(idx) {
+      sortSetIdx = idx; sortSelectedId = null; sortPlaced = {}; sortChecked = false;
+      $('sort-result').classList.add('hidden');
+      $('sort-sets').innerHTML = SORT_SETS.map((s, i) => `<button class="seg-btn ${i === idx ? 'active' : ''}" data-sset="${i}">${esc(s.title)}</button>`).join('');
+      $('sort-sets').querySelectorAll('[data-sset]').forEach(b => b.onclick = () => initSort(Number(b.dataset.sset)));
+      $('sort-hint').textContent = SORT_SETS[idx].hint;
+      SORT_SETS[idx]._shuffled = shuffle(SORT_SETS[idx].items);
+      renderSort();
+    }
+
+    function renderSort() {
+      const set = SORT_SETS[sortSetIdx];
+      const items = set._shuffled || set.items;
+      const remaining = items.filter(it => !sortPlaced[it.id]);
+      $('sort-count').textContent = `Kalan Kart: ${remaining.length}`;
+
+      const makeChip = (it) => {
+        let cls = 'sort-chip';
+        if (sortSelectedId === it.id) cls += ' selected';
+        if (sortChecked && sortPlaced[it.id]) cls += (sortPlaced[it.id] === it.bucket ? ' right' : ' wrong');
+        return `<div class="${cls}" draggable="true" data-sid="${it.id}">${esc(it.text)}</div>`;
+      };
+
+      $('sort-pool').innerHTML = remaining.length ? remaining.map(makeChip).join('') : '<span style="color:var(--muted);font-size:13.5px;">Tüm kartlar kutulara yerleştirildi — Kontrol Et düğmesine basın!</span>';
+      $('sort-buckets').innerHTML = set.buckets.map(b => {
+        const inB = items.filter(it => sortPlaced[it.id] === b.id);
+        return `<div class="sort-bucket" data-bid="${b.id}">
+          <div class="bucket-head" style="background:${b.color};">${esc(b.label)} (${inB.length})</div>
+          <div class="bucket-items">${inB.map(makeChip).join('')}</div>
+        </div>`;
+      }).join('');
+
+      document.querySelectorAll('#view-sort .sort-chip').forEach(el => {
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          if (sortChecked) return;
+          const sid = el.dataset.sid;
+          if (sortPlaced[sid] && sortSelectedId === sid) {
+            delete sortPlaced[sid]; sortSelectedId = null; sfx.pop(); renderSort(); return;
+          }
+          sortSelectedId = (sortSelectedId === sid) ? null : sid;
+          renderSort();
+        };
+        el.ondragstart = (ev) => { ev.dataTransfer.setData('text/plain', el.dataset.sid); sortSelectedId = el.dataset.sid; };
+      });
+      $('sort-pool').ondragover = (ev) => ev.preventDefault();
+      $('sort-pool').ondrop = (ev) => {
+        ev.preventDefault(); if (sortChecked) return;
+        const sid = ev.dataTransfer.getData('text/plain') || sortSelectedId;
+        if (sid) { delete sortPlaced[sid]; sortSelectedId = null; sfx.pop(); renderSort(); }
+      };
+      $('sort-buckets').querySelectorAll('.sort-bucket').forEach(bEl => {
+        bEl.onclick = () => {
+          if (sortChecked || !sortSelectedId) return;
+          sortPlaced[sortSelectedId] = bEl.dataset.bid;
+          sortSelectedId = null; sfx.pop(); renderSort();
+        };
+        bEl.ondragover = (ev) => { ev.preventDefault(); bEl.classList.add('over'); };
+        bEl.ondragleave = () => bEl.classList.remove('over');
+        bEl.ondrop = (ev) => {
+          ev.preventDefault(); bEl.classList.remove('over'); if (sortChecked) return;
+          const sid = ev.dataTransfer.getData('text/plain') || sortSelectedId;
+          if (sid) { sortPlaced[sid] = bEl.dataset.bid; sortSelectedId = null; sfx.pop(); renderSort(); }
+        };
+      });
+    }
+
+    $('btn-sort-check').onclick = () => {
+      const items = SORT_SETS[sortSetIdx].items;
+      sortChecked = true;
+      let ok = 0;
+      items.forEach(it => { if (sortPlaced[it.id] === it.bucket) ok++; });
+      renderSort();
+      const res = $('sort-result');
+      res.className = `result-banner ${ok === items.length ? 'ok' : 'warn'}`;
+      res.innerHTML = `<span>${ok === items.length ? '🎉 Harika! Tüm kartları doğru grupladın!' : `📊 Sonuç: ${ok} / ${items.length} doğru.`}</span>
+        <button class="btn btn-light btn-sm" onclick="document.getElementById('btn-sort-reset').click()">🔄 Tekrar Dene</button>`;
+      res.classList.remove('hidden');
+      if (ok === items.length) { sfx.ok(); launchConfetti(); } else sfx.bad();
+    };
+    $('btn-sort-reset').onclick = () => initSort(sortSetIdx);
+
+    // ==================== 3. MISSING WORD ====================
+    const FILL_SETS = [
+      {
+        title: 'Güneş Enerjisi & Tasarım',
+        distractors: ['Kuzey', 'Watt'],
+        sentences: [
+          { id:'f1', before:'Kuzey Yarımküre’de sabit güneş panelleri yıl boyu en yüksek üretim için ', answer:'Güney', after:' yönüne bakmalıdır.' },
+          { id:'f2', before:'Güneş panellerinin ürettiği toplam elektrik enerjisi ', answer:'kWh', after:' birimiyle ölçülür.' },
+          { id:'f3', before:'Bir yüzeyin üzerine düşen güneş ışığını yansıtma oranına ', answer:'Albedo', after:' denir.' },
+          { id:'f4', before:'Güneş ışınları panele ', answer:'90°', after:' (dik) geldiğinde birim alana düşen enerji en yüksektir.' },
+          { id:'f5', before:'Kışın Güneş gökyüzünde daha alçaktan geçtiği için paneller yaza göre daha ', answer:'dik', after:' ayarlanmalıdır.' }
+        ]
+      },
+      {
+        title: 'Bilimsel Süreç Becerileri',
+        distractors: ['Pusula', 'Rastgele'],
+        sentences: [
+          { id:'f6', before:'Deneyde araştırmacının bilerek değiştirdiği faktöre ', answer:'bağımsız değişken', after:' denir.' },
+          { id:'f7', before:'Değişikliğe bağlı olarak deneyde ölçtüğümüz sonuca ', answer:'bağımlı değişken', after:' denir.' },
+          { id:'f8', before:'Deneyin adil olması için tüm denemelerde sabit tutulan koşullara ', answer:'kontrol değişkeni', after:' denir.' },
+          { id:'f9', before:'Deney öncesinde kurulan test edilebilir bilimsel tahmine ', answer:'hipotez', after:' denir.' },
+          { id:'f10', before:'Çoklu panel simülasyonunda her panelin tekil verisi grafik altındaki ', answer:'Ayrıntılı Dağılım', after:' kısmında görülür.' }
+        ]
+      }
+    ];
+    let fillSetIdx = 0, fillSelectedWord = null, fillAnswers = {}, fillChecked = false;
+
+    function initFill(idx) {
+      fillSetIdx = idx; fillSelectedWord = null; fillAnswers = {}; fillChecked = false;
+      $('fill-result').classList.add('hidden');
+      $('fill-sets').innerHTML = FILL_SETS.map((s, i) => `<button class="seg-btn ${i === idx ? 'active' : ''}" data-fset="${i}">${esc(s.title)}</button>`).join('');
+      $('fill-sets').querySelectorAll('[data-fset]').forEach(b => b.onclick = () => initFill(Number(b.dataset.fset)));
+
+      const set = FILL_SETS[idx];
+      set._shSentences = shuffle(set.sentences);
+      set._shBank = shuffle([...set.sentences.map(s => s.answer), ...set.distractors]);
+      renderFill();
+    }
+
+    function renderFill() {
+      const set = FILL_SETS[fillSetIdx];
+      const usedWords = new Set(Object.values(fillAnswers));
+      $('fill-bank').innerHTML = set._shBank.map(w => {
+        let cls = 'word-pill';
+        if (fillSelectedWord === w) cls += ' selected';
+        if (usedWords.has(w)) cls += ' used';
+        return `<span class="${cls}" draggable="true" data-word="${esc(w)}">${esc(w)}</span>`;
+      }).join('');
+
+      $('fill-sentences').innerHTML = set._shSentences.map((s, idx) => {
+        const val = fillAnswers[s.id];
+        let bCls = 'blank-slot' + (val ? '' : ' empty');
+        if (fillChecked) bCls += (val === s.answer ? ' right' : ' wrong');
+        return `<div class="fill-sentence"><strong>${idx + 1}.</strong> ${esc(s.before)}<span class="${bCls}" data-fid="${s.id}">${esc(val || '......')}</span>${esc(s.after)}${fillChecked && val !== s.answer ? ` <span style="color:#16a34a;font-weight:800;font-size:13px;">(Doğru: ${esc(s.answer)})</span>` : ''}</div>`;
+      }).join('');
+
+      $('fill-bank').querySelectorAll('.word-pill').forEach(el => {
+        el.onclick = () => {
+          if (fillChecked) return;
+          const w = el.dataset.word;
+          fillSelectedWord = (fillSelectedWord === w) ? null : w;
+          renderFill();
+        };
+        el.ondragstart = (ev) => { ev.dataTransfer.setData('text/plain', el.dataset.word); fillSelectedWord = el.dataset.word; };
+      });
+      $('fill-sentences').querySelectorAll('.blank-slot').forEach(slot => {
+        slot.onclick = () => {
+          if (fillChecked) return;
+          const fid = slot.dataset.fid;
+          if (fillSelectedWord) {
+            for (const k of Object.keys(fillAnswers)) if (fillAnswers[k] === fillSelectedWord) delete fillAnswers[k];
+            fillAnswers[fid] = fillSelectedWord;
+            fillSelectedWord = null; sfx.pop(); renderFill();
+          } else if (fillAnswers[fid]) {
+            delete fillAnswers[fid]; sfx.pop(); renderFill();
+          }
+        };
+        slot.ondragover = (ev) => ev.preventDefault();
+        slot.ondrop = (ev) => {
+          ev.preventDefault(); if (fillChecked) return;
+          const w = ev.dataTransfer.getData('text/plain') || fillSelectedWord;
+          if (w) {
+            for (const k of Object.keys(fillAnswers)) if (fillAnswers[k] === w) delete fillAnswers[k];
+            fillAnswers[slot.dataset.fid] = w;
+            fillSelectedWord = null; sfx.pop(); renderFill();
+          }
+        };
+      });
+    }
+
+    $('btn-fill-check').onclick = () => {
+      const sents = FILL_SETS[fillSetIdx].sentences;
+      fillChecked = true;
+      let ok = 0;
+      sents.forEach(s => { if (fillAnswers[s.id] === s.answer) ok++; });
+      renderFill();
+      const res = $('fill-result');
+      res.className = `result-banner ${ok === sents.length ? 'ok' : 'warn'}`;
+      res.innerHTML = `<span>${ok === sents.length ? '🎉 Tebrikler! Tüm boşlukları doğru doldurdun!' : `📊 Sonuç: ${ok} / ${sents.length} doğru.`}</span>
+        <button class="btn btn-light btn-sm" onclick="document.getElementById('btn-fill-reset').click()">🔄 Tekrar Dene</button>`;
+      res.classList.remove('hidden');
+      if (ok === sents.length) { sfx.ok(); launchConfetti(); } else sfx.bad();
+    };
+    $('btn-fill-reset').onclick = () => initFill(fillSetIdx);
+
+    // ==================== 4. TRUE / FALSE ====================
+    const TF_BANK = [
+      { text:'Türkiye’de sabit güneş panelleri yıl boyu en fazla üretimi Güney yönüne bakarken verir.', ans:true, exp:'Kuzey Yarımküre’de Güneş güney gökyüzünden geçtiği için güney yönü en verimlidir.' },
+      { text:'Watt (W), bir gün boyunca üretilen toplam elektrik enerjisi birimidir.', ans:false, exp:'Yanlış — Watt anlık güç birimidir; toplam enerji Kilovat-saat (kWh) ile ölçülür.' },
+      { text:'Güneş panelinin yalnızca küçük bir köşesine gölge düşmesi üretimi belirgin şekilde azaltır.', ans:true, exp:'Seri bağlı hücrelerde küçük bir gölgeleme bile toplam akımı sınırlar.' },
+      { text:'Koyu siyah asfaltın albedosu taze beyaz karın albedosundan daha yüksektir.', ans:false, exp:'Yanlış — Beyaz kar ışığı çok yansıttığı için yüksek albedoludur; siyah asfalt ışığı soğurur (düşük albedo).' },
+      { text:'Aynı şehirde öğle saat 12:00’de bir ağacın gölgesi kışın yaza göre daha uzundur.', ans:true, exp:'Kışın Güneş gökyüzünde daha alçak açıyla yer aldığı için gölgeler uzar.' },
+      { text:'İyi bir bina ısı yalıtımı hem kışın ısıtma hem yazın soğutma enerjisini azaltır.', ans:true, exp:'Yalıtım ısı geçişini her iki yönde de yavaşlatarak yıl boyu tasarruf sağlar.' },
+      { text:'Deney verileri hipotezimizle uyuşmazsa verileri hipoteze uyacak şekilde değiştirmeliyiz.', ans:false, exp:'Yanlış — Bilimsel dürüstlükte veriler asla değiştirilmez; hipotezin neden desteklenmediği açıklanır.' },
+      { text:'Kontrollü bir deneyde aynı anda yalnızca tek bir bağımsız değişken değiştirilmelidir.', ans:true, exp:'Tek bağımsız değişken değiştirilerek sonucun hangi etkenden kaynaklandığı kesinleşir.' },
+      { text:'Güneş takip sistemli (tracker) paneller ışınları gün boyu daha dik yakaladığı için sabit panellerden fazla üretir.', ans:true, exp:'Güneş’i takip eden paneller günün her saatinde geliş açısını 90°’ye yakın tutar.' },
+      { text:'Kış aylarında maksimum verim için güneş panelleri yaza göre daha yatay (0°’ye yakın) konulmalıdır.', ans:false, exp:'Yanlış — Kışın Güneş alçakta olduğu için paneller daha DİK (büyük eğim açısı) konumlandırılmalıdır.' },
+      { text:'Çift yüzlü (bifacial) paneller arka yüzünden de zeminden yansıyan ışığı toplayabilir.', ans:true, exp:'Özellikle açık renkli yüksek albedolu zeminlerde arka yüzey ek elektrik üretir.' },
+      { text:'Güneş panelleri yazın çok fazla ısındığında elektrik üretim verimi iki katına çıkar.', ans:false, exp:'Yanlış — Aşırı sıcaklık güneş hücrelerinin verimini bir miktar düşürür.' },
+      { text:'"Güneş paneli eğim açısı" bir eğim deneyi için bağımsız değişkendir.', ans:true, exp:'Araştırmacının deneyde bilerek değiştirdiği özellik bağımsız değişkendir.' },
+      { text:'Batarya depolama birimleri gündüz üretilen fazla enerjiyi gece kullanmak için saklar.', ans:true, exp:'Bataryalar üretim fazlasını depolayarak güneşsiz saatlerde enerji sağlar.' },
+      { text:'Kuzey Yarımküre’de kışın pasif güneş ısınması için büyük pencereler Kuzey cephesine yapılmalıdır.', ans:false, exp:'Yanlış — Kış güneşinden yararlanmak için büyük pencereler Güney cephesine yerleştirilir.' },
+      { text:'Arka arkaya dizilen paneller birbirine çok yakın konulursa öndeki sıra arkadakini gölgeler.', ans:true, exp:'Özellikle kışın uzun gölgeler yüzünden sıralar arası güvenli mesafe bırakılmalıdır.' }
+    ];
+    let tfDeck = [], tfIdx = 0, tfScore = 0, tfCorrect = 0, tfStreak = 0, tfAnswered = false, tfStart = 0;
+
+    function startTf() {
+      clearInterval(tfTimerId);
+      tfDeck = shuffle(TF_BANK).slice(0, 10);
+      tfIdx = 0; tfScore = 0; tfCorrect = 0; tfStreak = 0;
+      $('tf-play').classList.remove('hidden');
+      $('tf-done').classList.add('hidden');
+      renderTfQ();
+    }
+
+    function renderTfQ() {
+      clearInterval(tfTimerId);
+      const q = tfDeck[tfIdx];
+      tfAnswered = false; tfStart = Date.now();
+      $('tf-progress').textContent = `${tfIdx + 1} / ${tfDeck.length}`;
+      $('tf-score').textContent = `⭐ ${tfScore} Puan`;
+      $('tf-statement').textContent = q.text;
+      $('btn-tf-true').disabled = false;
+      $('btn-tf-false').disabled = false;
+      $('tf-feedback').classList.add('hidden');
+
+      const lim = 10;
+      $('tf-timer').textContent = String(lim);
+      $('tf-timer').classList.remove('urgent');
+      let lastS = lim;
+      tfTimerId = setInterval(() => {
+        const rem = Math.max(0, lim - (Date.now() - tfStart) / 1000);
+        const s = Math.ceil(rem);
+        $('tf-timer').textContent = String(s);
+        $('tf-timer').classList.toggle('urgent', s <= 3 && s > 0);
+        if (s <= 3 && s > 0 && s !== lastS) sfx.tick();
+        lastS = s;
+        if (rem <= 0) { clearInterval(tfTimerId); answerTf(null); }
+      }, 120);
+    }
+
+    function answerTf(choice) {
+      if (tfAnswered) return;
+      tfAnswered = true;
+      clearInterval(tfTimerId);
+      $('btn-tf-true').disabled = true;
+      $('btn-tf-false').disabled = true;
+      const q = tfDeck[tfIdx];
+      const ok = choice === q.ans;
+      if (ok) {
+        tfCorrect++; tfStreak++;
+        const bonus = Math.round(100 * Math.max(0, 1 - (Date.now() - tfStart) / 10000));
+        tfScore += 100 + bonus + (tfStreak >= 3 ? 50 : 0);
+        sfx.ok();
+      } else {
+        tfStreak = 0; sfx.bad();
+      }
+      $('tf-score').textContent = `⭐ ${tfScore} Puan`;
+      const fb = $('tf-feedback');
+      fb.className = `result-banner ${ok ? 'ok' : 'warn'}`;
+      fb.innerHTML = `<div style="flex:1;"><strong>${ok ? '✅ Doğru!' : (choice === null ? '⏱️ Süre Doldu!' : '❌ Yanlış!')}</strong> <span style="font-weight:500;">${esc(q.exp)}</span></div>
+        <button class="btn btn-primary btn-sm" id="btn-tf-next">${tfIdx + 1 >= tfDeck.length ? 'Sonucu Gör 🏆' : 'Sonraki →'}</button>`;
+      fb.classList.remove('hidden');
+      $('btn-tf-next').onclick = () => {
+        tfIdx++;
+        if (tfIdx >= tfDeck.length) {
+          $('tf-play').classList.add('hidden');
+          $('tf-done').classList.remove('hidden');
+          $('tf-done-title').textContent = `${tfCorrect} / ${tfDeck.length} Doğru!`;
+          $('tf-done-sub').textContent = `Toplam Puan: ${tfScore}`;
+          if (tfCorrect >= 7) launchConfetti();
+        } else renderTfQ();
+      };
+    }
+
+    $('btn-tf-true').onclick = () => answerTf(true);
+    $('btn-tf-false').onclick = () => answerTf(false);
+    $('btn-tf-restart').onclick = startTf;
+    $('btn-tf-again').onclick = startTf;
+
+    // ==================== 5. RANDOM WHEEL ====================
+    const WHEEL_SETS = [
+      {
+        title: 'Sınıf Soru Çarkı',
+        items: [
+          { label:'İdeal Yön?', answer:'Türkiye (Kuzey Yarımküre) için sabit paneller Güneye bakmalıdır.' },
+          { label:'90° Açı Neden?', answer:'Işınlar 90° dik geldiğinde birim alana düşen enerji maksimum olur.' },
+          { label:'Watt vs kWh', answer:'Watt anlık güç, kWh (kilovat-saat) toplam elektrik enerjisidir.' },
+          { label:'Kış Eğimi?', answer:'Kışın Güneş alçak olduğu için panel daha DİK (büyük açı) olmalıdır.' },
+          { label:'Gölge Etkisi?', answer:'Küçük bir gölge bile seri bağlı hücrelerde akımı kesip üretimi ciddi düşürür.' },
+          { label:'Albedo Nedir?', answer:'Yüzeyin ışığı yansıtma oranıdır (kar/beyaz yüksek, asfalt düşük).' },
+          { label:'Bağımsız Değişken?', answer:'Deneyde araştırmacının bilerek değiştirdiği faktördür.' },
+          { label:'Bağımlı Değişken?', answer:'Yapılan değişiklik sonucu ölçülen çıktıdır (ör. kWh üretimi).' },
+          { label:'Kontrol Değişkeni?', answer:'Adil deney için tüm denemelerde sabit tutulan koşullardır.' },
+          { label:'İyi Hipotez?', answer:'"Eğer ... değiştirirsem ... artar/azalır; çünkü ..." şeklinde test edilebilir tahmindir.' },
+          { label:'Isı Yalıtımı?', answer:'Hem kışın ısıtma hem yazın soğutma enerjisini azaltır.' },
+          { label:'Güneş Takip?', answer:'Paneli gün boyu Güneş’e döndürerek ışınları dik yakalar.' }
+        ]
+      },
+      {
+        title: 'Kavram Anlatma Çarkı',
+        items: [
+          { label:'Eğim Açısı', answer:'Panelin yatay zeminle yaptığı açı (0°–90°).' },
+          { label:'Azimut', answer:'Panelin baktığı pusula yönü.' },
+          { label:'Albedo', answer:'Yüzeyin ışığı yansıtma oranı.' },
+          { label:'Gölgeleme', answer:'Engellerin panel verimini düşürmesi.' },
+          { label:'Heliostat', answer:'Işınları kule alıcısına odaklayan aynalar.' },
+          { label:'Bifacial Panel', answer:'Ön ve arka yüzeyden enerji toplayan çift yüzlü panel.' },
+          { label:'Batarya', answer:'Fazla güneş enerjisini depolayan akü sistemi.' },
+          { label:'Hipotez', answer:'Test edilebilir bilimsel tahmin.' },
+          { label:'kWh / m²', answer:'Metrekare başına düşen güneş ışınımı enerjisi.' },
+          { label:'Ayrıntılı Dağılım', answer:'Her panelin bireysel kWh üretimi listesi.' }
+        ]
+      }
+    ];
+    const WHEEL_PALETTE = ['#e21b3c','#1368ce','#d89e00','#26890c','#7c3aed','#0284c7','#ea580c','#0f766e','#db2777','#4f46e5','#65a30d','#0891b2'];
+    let wheelSetIdx = 0, wheelItems = [], wheelAngle = 0, wheelSpinning = false, wheelSelectedIndex = -1;
+
+    function initWheel(idx) {
+      wheelSetIdx = idx;
+      wheelItems = JSON.parse(JSON.stringify(WHEEL_SETS[idx].items));
+      wheelSelectedIndex = -1;
+      $('wheel-sets').innerHTML = WHEEL_SETS.map((s, i) => `<button class="seg-btn ${i === idx ? 'active' : ''}" data-wset="${i}">${esc(s.title)}</button>`).join('');
+      $('wheel-sets').querySelectorAll('[data-wset]').forEach(b => b.onclick = () => initWheel(Number(b.dataset.wset)));
+      resetWheelCard();
+      drawWheel();
+    }
+
+    function resetWheelCard() {
+      $('wheel-picked').textContent = wheelItems.length ? 'Çarkı çevirmek için düğmeye basın!' : 'Çarkta dilim kalmadı — Sıfırlayın.';
+      $('wheel-answer-box').classList.add('hidden');
+      $('btn-wheel-show-ans').classList.add('hidden');
+      $('btn-wheel-remove').classList.add('hidden');
+    }
+
+    function drawWheel() {
+      const cv = $('wheel-canvas'), ctx = cv.getContext('2d');
+      const cx = cv.width / 2, cy = cv.height / 2, r = cx - 10;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const n = wheelItems.length;
+      if (!n) {
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        return;
+      }
+      const arc = (Math.PI * 2) / n;
+      for (let i = 0; i < n; i++) {
+        const a0 = wheelAngle + i * arc;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a0 + arc); ctx.closePath();
+        ctx.fillStyle = WHEEL_PALETTE[i % WHEEL_PALETTE.length]; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(a0 + arc / 2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${n > 10 ? 13 : 15}px Segoe UI, sans-serif`;
+        const txt = wheelItems[i].label.length > 18 ? wheelItems[i].label.slice(0, 17) + '…' : wheelItems[i].label;
+        ctx.fillText(txt, r - 14, 5);
+        ctx.restore();
+      }
+      // Center hub
+      ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 4; ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (wheelSpinning || wheelItems.length === 0) return;
+      wheelSpinning = true;
+      $('btn-wheel-spin').disabled = true;
+      $('wheel-answer-box').classList.add('hidden');
+      $('btn-wheel-show-ans').classList.add('hidden');
+      $('btn-wheel-remove').classList.add('hidden');
+
+      const startAngle = wheelAngle;
+      const totalRot = (Math.PI * 2) * (5 + Math.random() * 4) + Math.random() * Math.PI * 2;
+      const duration = 3600;
+      const t0 = performance.now();
+      let lastSeg = -1;
+
+      function anim(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3.2);
+        wheelAngle = startAngle + totalRot * ease;
+        drawWheel();
+
+        // Pointer is at top (-Math.PI / 2)
+        const n = wheelItems.length;
+        const arc = (Math.PI * 2) / n;
+        const norm = (((-Math.PI / 2 - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const seg = Math.floor(norm / arc) % n;
+        if (seg !== lastSeg) { lastSeg = seg; sfx.tick(); }
+
+        if (p < 1) requestAnimationFrame(anim);
+        else {
+          wheelSpinning = false;
+          $('btn-wheel-spin').disabled = false;
+          wheelSelectedIndex = seg;
+          const item = wheelItems[seg];
+          $('wheel-picked').textContent = `🎯 ${item.label}`;
+          if (item.answer) {
+            $('wheel-answer-box').textContent = item.answer;
+            $('btn-wheel-show-ans').classList.remove('hidden');
+          }
+          $('btn-wheel-remove').classList.remove('hidden');
+          sfx.ok();
+        }
+      }
+      requestAnimationFrame(anim);
+    }
+
+    $('btn-wheel-spin').onclick = spinWheel;
+    $('wheel-canvas').onclick = spinWheel;
+    $('btn-wheel-show-ans').onclick = () => $('wheel-answer-box').classList.toggle('hidden');
+    $('btn-wheel-remove').onclick = () => {
+      if (wheelSelectedIndex >= 0 && wheelSelectedIndex < wheelItems.length) {
+        wheelItems.splice(wheelSelectedIndex, 1);
+        wheelSelectedIndex = -1;
+        resetWheelCard();
+        drawWheel();
+      }
+    };
+    $('btn-wheel-reset').onclick = () => initWheel(wheelSetIdx);
+    $('btn-wheel-apply-custom').onclick = () => {
+      const lines = $('wheel-custom-txt').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length < 2) return alert('En az 2 satır girin.');
+      wheelItems = lines.slice(0, 32).map(l => ({ label: l, answer: '' }));
+      wheelSelectedIndex = -1;
+      resetWheelCard();
+      drawWheel();
+    };
+
+    // ==================== GLOBAL BUTTONS ====================
+    $('btn-sound').onclick = () => { soundOn = !soundOn; $('btn-sound').textContent = soundOn ? '🔊 Ses Açık' : '🔇 Ses Kapalı'; };
+    $('btn-home').onclick = () => openView('home');
+    $('btn-to-kahoot').onclick = () => { location.href = './yarisma.html' + location.search; };
+    $('btn-back-aladdin').onclick = () => {
+      if (isEmbedded) { try { window.parent.postMessage({ type: 'aladdin-close-quiz' }, '*'); } catch {} }
+      else location.href = './';
+    };
+    if (isEmbedded) $('btn-back-aladdin').textContent = '✕ Kapat';
+    document.querySelectorAll('[data-open]').forEach(el => { el.onclick = () => openView(el.dataset.open); });
+  })();
+  </script>
+</body>
+</html>
