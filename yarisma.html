@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aladdin Bilgi Yarışması — Kahoot Tarzı</title>
+  <link rel="icon" href="./favicon.ico" />
+  <style>
+    :root {
+      --bg-1: #1e1b4b;
+      --bg-2: #312e81;
+      --bg-3: #4c1d95;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --red: #e21b3c;
+      --red-d: #b81430;
+      --blue: #1368ce;
+      --blue-d: #0e52a4;
+      --yellow: #d89e00;
+      --yellow-d: #b08000;
+      --green: #26890c;
+      --green-d: #1d6b09;
+      --accent: #7c3aed;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, var(--bg-3), var(--bg-2) 48%, var(--bg-1) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.2px;
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; background: #fff; padding: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .08s ease, filter .15s ease, background .15s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost { background: rgba(255,255,255,0.15); color: #fff; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.25); }
+    .btn-primary { background: #7c3aed; color: #fff; box-shadow: 0 4px 0 #5b21b6; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-green { background: #16a34a; color: #fff; box-shadow: 0 4px 0 #15803d; }
+    .btn-green:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-blue { background: #2563eb; color: #fff; box-shadow: 0 4px 0 #1d4ed8; }
+    .btn-amber { background: #d97706; color: #fff; box-shadow: 0 4px 0 #b45309; }
+    .btn-danger { background: #dc2626; color: #fff; box-shadow: 0 4px 0 #991b1b; }
+    .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-light:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; box-shadow: none; }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .hidden { display: none !important; }
+
+    /* Home Grid */
+    .hero { text-align: center; color: #fff; margin-bottom: 22px; }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 900; margin-bottom: 6px; }
+    .hero p { color: rgba(255,255,255,0.82); font-size: 15px; }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .mode-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 6px solid var(--accent);
+    }
+    .mode-card.solo { border-top-color: #16a34a; }
+    .mode-card.join { border-top-color: #2563eb; }
+    .mode-card.host { border-top-color: #d97706; }
+    .mode-icon { font-size: 34px; line-height: 1; }
+    .mode-card h2 { font-size: 19px; font-weight: 800; }
+    .mode-card p { font-size: 13.5px; color: var(--muted); line-height: 1.5; flex: 1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #334155; }
+    .input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+      background: #fff;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .pin-input {
+      font-size: 26px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 6px;
+      padding: 12px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > .grow { flex: 1; min-width: 160px; }
+
+    /* Kahoot Game UI */
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #fff;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.streak { background: linear-gradient(135deg, #f97316, #ea580c); border: none; }
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .timer-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      border: 3px solid rgba(255,255,255,0.4);
+    }
+    .timer-circle.urgent { background: #dc2626; animation: pulse .55s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.09); } }
+    .timer-bar-bg {
+      flex: 1;
+      height: 12px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      width: 100%;
+      transition: width .2s linear;
+    }
+
+    .question-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 26px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    }
+    .q-cat {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: clamp(19px, 2.8vw, 28px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    /* 4 Kahoot Colored Answer Buttons */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 82px;
+      padding: 16px 18px;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: clamp(15px, 2vw, 19px);
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+      transition: transform .08s, opacity .2s, filter .15s;
+    }
+    .opt-btn:hover:not(:disabled) { filter: brightness(1.07); }
+    .opt-btn:active:not(:disabled) { transform: translateY(3px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-0 { background: var(--red); box-shadow: 0 5px 0 var(--red-d); }
+    .opt-1 { background: var(--blue); box-shadow: 0 5px 0 var(--blue-d); }
+    .opt-2 { background: var(--yellow); box-shadow: 0 5px 0 var(--yellow-d); }
+    .opt-3 { background: var(--green); box-shadow: 0 5px 0 var(--green-d); }
+    .opt-shape {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .opt-btn.dimmed { opacity: 0.38; filter: grayscale(0.25); }
+    .opt-btn.correct { outline: 4px solid #fff; box-shadow: 0 0 0 7px #22c55e, 0 5px 0 var(--green-d); opacity: 1 !important; filter: none !important; }
+    .opt-btn.wrong-picked { outline: 4px solid #fff; box-shadow: 0 0 0 7px #ef4444; }
+    .opt-badge {
+      margin-left: auto;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .feedback-box.ok { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .feedback-box.bad { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .feedback-box.info { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .feedback-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 19px; font-weight: 900; }
+    .feedback-exp { background: rgba(0,0,0,0.18); padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+
+    /* Live Host Lobby & Charts */
+    .pin-banner {
+      background: linear-gradient(135deg, #1e1b4b, #4c1d95);
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .pin-big {
+      font-size: clamp(40px, 8vw, 68px);
+      font-weight: 900;
+      letter-spacing: 10px;
+      background: #fff;
+      color: #1e1b4b;
+      display: inline-block;
+      padding: 8px 28px;
+      border-radius: 14px;
+      margin: 10px 0;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; padding: 10px; background: #f8fafc; border-radius: 12px; border: 2px dashed #cbd5e1; }
+    .chip {
+      background: #ede9fe;
+      color: #4c1d95;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      animation: fadeIn .2s ease;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+      height: 150px;
+      padding: 16px 12px 6px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-val { font-weight: 900; font-size: 15px; }
+    .bar-fill { width: 100%; max-width: 86px; min-height: 8px; border-radius: 8px 8px 0 0; transition: height .4s ease; }
+    .bar-lbl { font-weight: 800; font-size: 14px; color: #334155; }
+
+    /* Podium & Leaderboard */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      margin: 22px 0;
+      min-height: 200px;
+    }
+    .pod-step {
+      flex: 1;
+      max-width: 210px;
+      text-align: center;
+      color: #fff;
+      border-radius: 14px 14px 4px 4px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+    .pod-1 { background: linear-gradient(180deg, #f59e0b, #d97706); min-height: 185px; order: 2; }
+    .pod-2 { background: linear-gradient(180deg, #64748b, #475569); min-height: 145px; order: 1; }
+    .pod-3 { background: linear-gradient(180deg, #b45309, #92400e); min-height: 118px; order: 3; }
+    .pod-medal { font-size: 34px; }
+    .pod-name { font-size: 17px; font-weight: 900; word-break: break-word; }
+    .pod-score { font-size: 15px; font-weight: 700; opacity: 0.95; }
+
+    table.lb-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    table.lb-table th, table.lb-table td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    table.lb-table th { background: #f1f5f9; font-weight: 800; color: #334155; }
+    table.lb-table tr.me-row { background: #ede9fe; font-weight: 800; }
+
+    /* Editor */
+    .q-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      background: #fff;
+    }
+    .q-item-title { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; }
+    .q-item-meta { font-size: 12px; color: var(--muted); }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="./aladdin-logo.png" alt="Aladdin" onerror="this.style.display='none'" />
+      <span>Aladdin Bilgi Yarışması</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-sound" title="Sesi Aç / Kapat">🔊 Ses Açık</button>
+      <button class="btn btn-ghost btn-sm" id="btn-nav-home">🏠 Ana Menü</button>
+      <button class="btn btn-ghost btn-sm" id="btn-nav-editor">✏️ Soru Yönetimi</button>
+      <button class="btn btn-ghost btn-sm" id="btn-back-aladdin">← Aladdin'e Dön</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home">
+      <div class="hero">
+        <h1>🏆 Güneş Enerjisi &amp; Bilimsel Süreç Bilgi Yarışması</h1>
+        <p>Kahoot tarzı süre, hız bonusu ve seri puanıyla bireysel yarış ya da tüm sınıfla canlı oyna!</p>
+      </div>
+
+      <div class="mode-grid">
+        <!-- SOLO -->
+        <div class="mode-card solo">
+          <div class="mode-icon">🎯</div>
+          <h2>Bireysel Yarışma</h2>
+          <p>Kendi hızında yarış, hızlı ve doğru cevaplarla yüksek puan topla, her sorudan sonra bilimsel açıklamasını gör.</p>
+          <div class="field">
+            <label for="solo-name">Adın Soyadın</label>
+            <input class="input" id="solo-name" placeholder="Örn: Ayşe Yılmaz" maxlength="40" />
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="solo-cat">Konu</label>
+              <select id="solo-cat"></select>
+            </div>
+            <div class="field" style="width:110px">
+              <label for="solo-count">Soru Sayısı</label>
+              <select id="solo-count">
+                <option value="5">5 Soru</option>
+                <option value="10" selected>10 Soru</option>
+                <option value="all">Tümü</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-green" id="btn-start-solo">▶ Bireysel Yarışmayı Başlat</button>
+        </div>
+
+        <!-- LIVE JOIN -->
+        <div class="mode-card join">
+          <div class="mode-icon">📱</div>
+          <h2>Canlı Sınıfa Katıl (Öğrenci)</h2>
+          <p>Öğretmeninin akıllı tahtada paylaştığı 6 haneli PIN kodunu gir, sınıf arkadaşlarınla aynı anda yarış!</p>
+          <div class="field">
+            <label for="join-pin">Oda PIN Kodu</label>
+            <input class="input pin-input" id="join-pin" placeholder="000000" maxlength="6" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="join-name">Adın Soyadın</label>
+            <input class="input" id="join-name" placeholder="Örn: Mehmet Kaya" maxlength="40" />
+          </div>
+          <div id="join-err" class="alert alert-err hidden"></div>
+          <button class="btn btn-blue" id="btn-join-live">🚀 Yarışmaya Katıl</button>
+        </div>
+
+        <!-- LIVE HOST -->
+        <div class="mode-card host">
+          <div class="mode-icon">🎓</div>
+          <h2>Canlı Sınıf Başlat (Öğretmen)</h2>
+          <p>Akıllı tahtada PIN kodu aç, öğrencileri lobide gör, soruları birlikte yönet ve sonunda canlı 3'lü podyumu göster.</p>
+          <div class="field">
+            <label for="host-title">Yarışma Başlığı</label>
+            <input class="input" id="host-title" value="Güneş Enerjisi & Bilimsel Süreç Yarışması" maxlength="80" />
+          </div>
+          <div class="row">
+            <div class="field grow">
+              <label for="host-cat">Soru Seti</label>
+              <select id="host-cat"></select>
+            </div>
+            <div class="field" style="width:110px">
+              <label for="host-count">Soru Sayısı</label>
+              <select id="host-count">
+                <option value="5">5 Soru</option>
+                <option value="10" selected>10 Soru</option>
+                <option value="all">Tümü</option>
+              </select>
+            </div>
+          </div>
+          <div id="host-err" class="alert alert-err hidden"></div>
+          <button class="btn btn-amber" id="btn-create-live">📡 Canlı Oda Oluştur</button>
+        </div>
+      </div>
+
+      <div class="card" id="solo-history-card" style="padding:16px 20px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong style="font-size:15px;">🏅 Bu Bilgisayardaki En İyi Bireysel Skorlar</strong>
+          <button class="btn btn-light btn-sm" id="btn-open-editor-2">✏️ Soruları Düzenle / Yeni Soru Ekle (<span id="q-total-badge">16</span>)</button>
+        </div>
+        <div id="solo-history-list" style="font-size:13.5px; color:var(--muted);">Henüz bireysel yarışma tamamlanmadı.</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SOLO PLAY ==================== -->
+    <section id="view-solo" class="hidden">
+      <div class="game-hud">
+        <div class="row">
+          <span class="pill" id="solo-progress">Soru 1 / 10</span>
+          <span class="pill" id="solo-player-pill">👤 Öğrenci</span>
+        </div>
+        <div class="row">
+          <span class="pill streak hidden" id="solo-streak-pill">🔥 2 Seri</span>
+          <span class="pill" id="solo-score-pill">⭐ 0 Puan</span>
+        </div>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-circle" id="solo-timer">20</div>
+        <div class="timer-bar-bg"><div class="timer-bar-fill" id="solo-timer-bar"></div></div>
+      </div>
+
+      <div class="question-box">
+        <span class="q-cat" id="solo-q-cat">Güneş Enerjisi</span>
+        <div class="q-text" id="solo-q-text">Soru yükleniyor...</div>
+      </div>
+
+      <div class="options-grid" id="solo-options"></div>
+
+      <div id="solo-feedback" class="feedback-box hidden">
+        <div class="feedback-head">
+          <span id="solo-fb-title">Doğru!</span>
+          <button class="btn btn-light" id="btn-solo-next">Sonraki Soru →</button>
+        </div>
+        <div class="feedback-exp" id="solo-fb-exp"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SOLO RESULT ==================== -->
+    <section id="view-solo-result" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:52px; margin-bottom:6px;" id="solo-res-emoji">🏆</div>
+        <h2 style="font-size:28px; font-weight:900; margin-bottom:4px;" id="solo-res-title">Tebrikler!</h2>
+        <p style="color:var(--muted); margin-bottom:18px;" id="solo-res-sub"></p>
+
+        <div class="row" style="justify-content:center; gap:14px; margin-bottom:20px;">
+          <div style="background:#ede9fe; padding:14px 24px; border-radius:12px; min-width:140px;">
+            <div style="font-size:12px; font-weight:700; color:#5b21b6;">TOPLAM PUAN</div>
+            <div style="font-size:30px; font-weight:900; color:#4c1d95;" id="solo-res-score">0</div>
+          </div>
+          <div style="background:#dcfce7; padding:14px 24px; border-radius:12px; min-width:140px;">
+            <div style="font-size:12px; font-weight:700; color:#166534;">DOĞRU SAYISI</div>
+            <div style="font-size:30px; font-weight:900; color:#15803d;" id="solo-res-correct">0/0</div>
+          </div>
+          <div style="background:#ffedd5; padding:14px 24px; border-radius:12px; min-width:140px;">
+            <div style="font-size:12px; font-weight:700; color:#9a3412;">EN UZUN SERİ</div>
+            <div style="font-size:30px; font-weight:900; color:#ea580c;" id="solo-res-streak">0</div>
+          </div>
+        </div>
+
+        <div id="solo-review" style="text-align:left; margin-bottom:18px;"></div>
+
+        <div class="row" style="justify-content:center;">
+          <button class="btn btn-green" id="btn-solo-replay">🔄 Tekrar Oyna</button>
+          <button class="btn btn-light" id="btn-solo-home">🏠 Ana Menüye Dön</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LIVE HOST (SMARTBOARD) ==================== -->
+    <section id="view-host" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <h2 id="host-room-title" style="font-size:20px; font-weight:900;">Canlı Sınıf Yarışması</h2>
+            <div style="font-size:13px; color:var(--muted);" id="host-room-sub">Katılım adresi: <strong id="host-join-url"></strong></div>
+          </div>
+          <div class="row">
+            <span class="btn btn-light btn-sm" style="cursor:default;">PIN: <strong id="host-pin-mini">------</strong></span>
+            <button class="btn btn-danger btn-sm" id="btn-host-leave">Odayı Kapat</button>
+          </div>
+        </div>
+
+        <!-- HOST LOBBY -->
+        <div id="host-stage-lobby">
+          <div class="pin-banner">
+            <div style="font-size:16px; opacity:0.9;">Öğrenciler tarayıcıdan <strong id="host-join-url-big"></strong> adresine girip bu PIN kodunu yazsın:</div>
+            <div class="pin-big" id="host-pin-big">000 000</div>
+            <div style="font-size:15px;">Katılan Öğrenci Sayısı: <strong id="host-player-count">0</strong></div>
+          </div>
+          <div class="chips" id="host-lobby-chips">
+            <span style="color:var(--muted); font-size:14px;">Öğrencilerin katılması bekleniyor...</span>
+          </div>
+          <div style="text-align:center; margin-top:18px;">
+            <button class="btn btn-green" style="font-size:18px; padding:14px 36px;" id="btn-host-start">🚀 Yarışmayı Başlat!</button>
+          </div>
+        </div>
+
+        <!-- HOST QUESTION -->
+        <div id="host-stage-question" class="hidden">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <span class="btn btn-light btn-sm" style="cursor:default;" id="host-q-progress">Soru 1 / 10</span>
+            <div class="row">
+              <span class="btn btn-light btn-sm" style="cursor:default;" id="host-answered-pill">Cevaplayan: 0 / 0</span>
+              <button class="btn btn-primary btn-sm" id="btn-host-reveal">Cevapları Göster →</button>
+            </div>
+          </div>
+          <div class="timer-wrap">
+            <div class="timer-circle" id="host-timer">20</div>
+            <div class="timer-bar-bg" style="background:#e2e8f0;"><div class="timer-bar-fill" id="host-timer-bar"></div></div>
+          </div>
+          <div class="question-box" style="border:2px solid #e2e8f0; box-shadow:none;">
+            <span class="q-cat" id="host-q-cat"></span>
+            <div class="q-text" id="host-q-text"></div>
+          </div>
+          <div class="options-grid" id="host-options"></div>
+        </div>
+
+        <!-- HOST REVEAL & LEADERBOARD -->
+        <div id="host-stage-reveal" class="hidden">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <h3 style="font-size:19px; font-weight:900;" id="host-rev-title">Soru Sonucu</h3>
+            <button class="btn btn-green" id="btn-host-next">Sonraki Soru →</button>
+          </div>
+          <div class="alert alert-ok" id="host-rev-answer"></div>
+          <div class="bar-chart" id="host-bar-chart"></div>
+          <h4 style="margin-top:12px; font-size:15px; font-weight:800;">🏅 Canlı Sıralama (İlk 5)</h4>
+          <table class="lb-table" id="host-lb-table"></table>
+        </div>
+
+        <!-- HOST FINISHED PODIUM -->
+        <div id="host-stage-finished" class="hidden">
+          <h2 style="text-align:center; font-size:28px; font-weight:900;">🏆 Yarışma Tamamlandı — Podyum!</h2>
+          <div class="podium" id="host-podium"></div>
+          <div class="row" style="justify-content:space-between; margin-top:16px;">
+            <h4 style="font-size:16px; font-weight:800;">Tüm Sınıf Sonuçları</h4>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" id="btn-host-csv">📥 Sonuçları Excel (CSV) İndir</button>
+              <button class="btn btn-light btn-sm" id="btn-host-done">🏠 Ana Menü</button>
+            </div>
+          </div>
+          <table class="lb-table" id="host-final-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LIVE STUDENT ==================== -->
+    <section id="view-student" class="hidden">
+      <div class="game-hud">
+        <div class="row">
+          <span class="pill" id="stu-pin-pill">PIN: ------</span>
+          <span class="pill" id="stu-name-pill">👤 Öğrenci</span>
+        </div>
+        <div class="row">
+          <span class="pill" id="stu-score-pill">⭐ 0 Puan</span>
+          <button class="btn btn-ghost btn-sm" id="btn-stu-leave">Çık</button>
+        </div>
+      </div>
+
+      <!-- STUDENT LOBBY -->
+      <div id="stu-stage-lobby" class="card" style="text-align:center; padding:36px 20px;">
+        <div style="font-size:52px; margin-bottom:10px;">🎉</div>
+        <h2 style="font-size:24px; font-weight:900; margin-bottom:8px;">Odaya Katıldın!</h2>
+        <p style="color:var(--muted); font-size:15px;">Adın akıllı tahtada görünüyor. Öğretmenin yarışmayı başlatması bekleniyor...</p>
+        <div style="margin-top:16px; font-weight:700; color:var(--accent);" id="stu-lobby-count"></div>
+      </div>
+
+      <!-- STUDENT QUESTION -->
+      <div id="stu-stage-question" class="hidden">
+        <div class="timer-wrap">
+          <div class="timer-circle" id="stu-timer">20</div>
+          <div class="timer-bar-bg"><div class="timer-bar-fill" id="stu-timer-bar"></div></div>
+        </div>
+        <div class="question-box">
+          <span class="q-cat" id="stu-q-progress">Soru 1 / 10</span>
+          <div class="q-text" id="stu-q-text"></div>
+        </div>
+        <div class="options-grid" id="stu-options"></div>
+        <div id="stu-waiting-reveal" class="feedback-box info hidden">
+          <div class="feedback-head"><span>✅ Cevabın gönderildi!</span></div>
+          <div class="feedback-exp">Süre dolduğunda veya öğretmenin sonuçları açtığında doğru cevabı ve puanını göreceksin.</div>
+        </div>
+      </div>
+
+      <!-- STUDENT REVEAL -->
+      <div id="stu-stage-reveal" class="hidden">
+        <div id="stu-reveal-box" class="feedback-box ok" style="margin-top:0; padding:24px;">
+          <div class="feedback-head">
+            <span id="stu-rev-title">Doğru!</span>
+            <span id="stu-rev-pts">+850 Puan</span>
+          </div>
+          <div class="feedback-exp" id="stu-rev-exp"></div>
+          <div style="font-size:15px; font-weight:800; margin-top:4px;" id="stu-rev-rank"></div>
+        </div>
+        <div class="card" style="margin-top:14px; text-align:center;">
+          <div style="color:var(--muted); font-size:14px;">Öğretmenin sonraki soruya geçmesi bekleniyor...</div>
+        </div>
+      </div>
+
+      <!-- STUDENT FINISHED -->
+      <div id="stu-stage-finished" class="card hidden" style="text-align:center;">
+        <div style="font-size:52px;">🏆</div>
+        <h2 style="font-size:26px; font-weight:900; margin:6px 0;" id="stu-fin-rank">Yarışma Bitti!</h2>
+        <p style="color:var(--muted); margin-bottom:14px;" id="stu-fin-score"></p>
+        <div class="podium" id="stu-podium"></div>
+        <button class="btn btn-primary" style="margin-top:16px;" id="btn-stu-home">🏠 Ana Menüye Dön</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TEACHER QUESTION EDITOR ==================== -->
+    <section id="view-editor" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:21px; font-weight:900;">✏️ Öğretmen Soru Yönetimi</h2>
+            <p style="font-size:13px; color:var(--muted);">Yeni soru ekleyin, mevcut soruları düzenleyin. Canlı sınıf başlattığınızda bu sorular otomatik kullanılır.</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-light btn-sm" id="btn-ed-export">📤 JSON Dışa Aktar</button>
+            <label class="btn btn-light btn-sm" style="margin:0;">📥 JSON İçe Aktar <input type="file" id="inp-ed-import" accept=".json" style="display:none;" /></label>
+            <button class="btn btn-danger btn-sm" id="btn-ed-reset">↺ Varsayılanlara Sıfırla</button>
+          </div>
+        </div>
+
+        <div id="ed-msg" class="alert alert-ok hidden"></div>
+
+        <!-- Add / Edit Form -->
+        <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:12px; padding:16px; margin-bottom:18px;">
+          <h3 id="ed-form-title" style="font-size:15px; font-weight:800; margin-bottom:10px;">➕ Yeni Soru Ekle</h3>
+          <input type="hidden" id="ed-id" />
+          <div class="row">
+            <div class="field grow">
+              <label for="ed-cat">Kategori</label>
+              <select id="ed-cat">
+                <option value="Güneş Enerjisi">Güneş Enerjisi</option>
+                <option value="Bilimsel Süreç">Bilimsel Süreç</option>
+                <option value="Özel Sorularım">Özel Sorularım</option>
+              </select>
+            </div>
+            <div class="field" style="width:130px;">
+              <label for="ed-time">Süre (saniye)</label>
+              <select id="ed-time">
+                <option value="10">10 sn</option>
+                <option value="15">15 sn</option>
+                <option value="20" selected>20 sn</option>
+                <option value="30">30 sn</option>
+                <option value="45">45 sn</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ed-text">Soru Metni</label>
+            <textarea id="ed-text" rows="2" placeholder="Sorunuzu buraya yazın..."></textarea>
+          </div>
+          <div class="options-grid" style="margin-bottom:10px;">
+            <div class="field" style="margin:0;">
+              <label style="color:var(--red);">▲ Kırmızı Şık (A)</label>
+              <input class="input" id="ed-opt-0" placeholder="1. seçenek" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label style="color:var(--blue);">◆ Mavi Şık (B)</label>
+              <input class="input" id="ed-opt-1" placeholder="2. seçenek" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label style="color:var(--yellow-d);">● Sarı Şık (C)</label>
+              <input class="input" id="ed-opt-2" placeholder="3. seçenek" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label style="color:var(--green);">■ Yeşil Şık (D)</label>
+              <input class="input" id="ed-opt-3" placeholder="4. seçenek" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" style="width:200px;">
+              <label for="ed-correct">Doğru Seçenek</label>
+              <select id="ed-correct">
+                <option value="0">▲ Kırmızı (A)</option>
+                <option value="1">◆ Mavi (B)</option>
+                <option value="2">● Sarı (C)</option>
+                <option value="3">■ Yeşil (D)</option>
+              </select>
+            </div>
+            <div class="field grow">
+              <label for="ed-exp">Kısa Bilimsel Açıklama (cevap sonrası gösterilir)</label>
+              <input class="input" id="ed-exp" placeholder="Neden bu şık doğru?" />
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-ed-save">💾 Soruyu Kaydet</button>
+            <button class="btn btn-light hidden" id="btn-ed-cancel">İptal</button>
+          </div>
+        </div>
+
+        <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Kayıtlı Sorular (<span id="ed-count">0</span>)</h3>
+        <div id="ed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const STORAGE_Q_KEY = 'aladdin_quiz_questions_v1';
+    const STORAGE_HIST_KEY = 'aladdin_quiz_solo_history_v1';
+    const SHAPES = ['▲', '◆', '●', '■'];
+    const BAR_COLORS = ['#e21b3c', '#1368ce', '#d89e00', '#26890c'];
+
+    const DEFAULT_QUESTIONS = [
+      { id:'q1', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş ışınları bir güneş paneline hangi açıyla geldiğinde birim alana düşen enerji en yüksek olur?', options:['30° yatay açıyla','90° dik açıyla','0° paralel açıyla','180° ters açıyla'], correctIndex:1, explanation:'Güneş ışınları panele 90° dik geldiğinde ışınlar en dar alana yoğunlaşır ve maksimum enerji üretilir.' },
+      { id:'q2', category:'Güneş Enerjisi', timeLimit:20, text:'Türkiye (Kuzey Yarımküre) için sabit bir güneş paneli yıl boyu en fazla elektrik üretmek üzere hangi yöne bakmalıdır?', options:['Kuzey','Güney','Doğu','Batı'], correctIndex:1, explanation:'Kuzey Yarımküre’de Güneş gün boyunca gökyüzünün güney kısmında hareket ettiği için güneye bakan paneller en yüksek verimi verir.' },
+      { id:'q3', category:'Güneş Enerjisi', timeLimit:20, text:'Bir güneş panelinin gün sonunda ürettiği toplam elektrik enerjisi miktarı hangi birimle ifade edilir?', options:['Watt (W)','Volt (V)','Kilovat-saat (kWh)','Amper (A)'], correctIndex:2, explanation:'Watt anlık güç birimidir; toplam üretilen veya tüketilen elektrik enerjisi Kilovat-saat (kWh) ile ölçülür.' },
+      { id:'q4', category:'Güneş Enerjisi', timeLimit:20, text:'Bir güneş panelinin yalnızca küçük bir köşesine ağaç gölgesi düşerse elektrik üretimi nasıl etkilenir?', options:['Hiç etkilenmez','Üretim artar','Üretim belirgin şekilde düşer','Panel sadece geceleri çalışır'], correctIndex:2, explanation:'Panel hücreleri seri bağlı olduğu için küçük bir gölgeleme bile akımı sınırlayarak toplam üretimde belirgin düşüşe yol açar.' },
+      { id:'q5', category:'Güneş Enerjisi', timeLimit:20, text:'Albedo (güneş ışığını yansıtma oranı) değeri aşağıdakilerden hangisinde en yüksektir?', options:['Taze kar veya beyaz yüzey','Koyu siyah asfalt','Islak koyu toprak','Koyu yeşil orman'], correctIndex:0, explanation:'Açık renkli ve parlak yüzeylerin (özellikle kar ve beyaz çatıların) albedosu yüksektir; ışığın büyük kısmını yansıtırlar.' },
+      { id:'q6', category:'Güneş Enerjisi', timeLimit:20, text:'Türkiye’de kış aylarında Güneş gökyüzünde daha alçaktan geçer. Kışın en yüksek verim için panel eğim açısı yaza göre nasıl olmalıdır?', options:['Daha yatay (küçük açı)','Daha dik (büyük açı)','Tamamen 0° yatay','Değişmesi gerekmez'], correctIndex:1, explanation:'Kışın Güneş ufka daha yakın olduğu için ışınları dik yakalayabilmek adına panelin daha dik (daha büyük eğim açısıyla) konumlandırılması gerekir.' },
+      { id:'q7', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş takip sistemli (tracker) bir panel neden aynı boyuttaki sabit bir panelden daha fazla enerji üretir?', options:['Daha ağır olduğu için','Gün boyu Güneş’i izleyerek ışınları daha dik yakaladığı için','Gece de elektrik ürettiği için','Gölgeden etkilenmediği için'], correctIndex:1, explanation:'Takip sistemleri paneli Güneş’in konumuna göre döndürerek günün her saatinde geliş açısını 90°’ye yakın tutar.' },
+      { id:'q8', category:'Güneş Enerjisi', timeLimit:20, text:'Bir binada duvar ve çatı ısı yalıtımını artırmak yıllık bina enerji tüketimini nasıl etkiler?', options:['Sadece ısıtmayı artırır','Hem ısıtma hem soğutma ihtiyacını azaltır','Güneş paneli üretimini düşürür','Hiçbir değişiklik yapmaz'], correctIndex:1, explanation:'İyi yalıtım kışın ısının dışarı kaçmasını, yazın ise dışarıdaki sıcağın içeri girmesini engelleyerek hem ısıtma hem soğutma yükünü azaltır.' },
+      { id:'q9', category:'Güneş Enerjisi', timeLimit:20, text:'Kuzey Yarımküre’de kışın pasif güneş ısınmasından en çok yararlanmak için büyük pencereler hangi cepheye yerleştirilmelidir?', options:['Kuzey cephesi','Güney cephesi','Sadece çatı altı','Kuzeybatı cephesi'], correctIndex:1, explanation:'Kışın Güneş güney gökyüzünde alçak bir yay çizdiği için güney cephe pencereleri doğrudan güneş ışığı alarak iç mekânı doğal olarak ısıtır.' },
+      { id:'q10', category:'Güneş Enerjisi', timeLimit:20, text:'Ekvator’dan kuzeye doğru gidildikçe (enlem arttıkça) yıllık en verimli sabit panel eğim açısı genellikle nasıl değişir?', options:['Artar (bulunulan enleme yakın olur)','Sıfıra düşer','Her zaman 90° olur','Enlemle ilgisi yoktur'], correctIndex:0, explanation:'Yıllık toplam üretim için ideal sabit eğim açısı genellikle bulunulan şehrin enlem değerine yakındır (ör. Ankara ~40° için ~30°–35°).' },
+      { id:'q11', category:'Bilimsel Süreç', timeLimit:20, text:'"Güneş panelinin eğim açısı günlük elektrik üretimini nasıl etkiler?" deneyinde BAĞIMSIZ DEĞİŞKEN hangisidir?', options:['Günlük elektrik üretimi (kWh)','Panelin eğim açısı','Deneyin yapıldığı şehir','Panelin markası'], correctIndex:1, explanation:'Bağımsız değişken, araştırmacının (öğrencinin) bilerek değiştirdiği faktördür — bu deneyde panelin eğim açısıdır.' },
+      { id:'q12', category:'Bilimsel Süreç', timeLimit:20, text:'"Panel eğim açısının günlük elektrik üretimine etkisi" deneyinde BAĞIMLI DEĞİŞKEN hangisidir?', options:['Panelin eğim açısı','Günlük elektrik üretimi (kWh)','Günün tarihi','Ağaçların boyu'], correctIndex:1, explanation:'Bağımlı değişken, bağımsız değişkene bağlı olarak değişen ve deneyde ölçtüğümüz sonuçtur (günlük kWh üretimi).' },
+      { id:'q13', category:'Bilimsel Süreç', timeLimit:20, text:'Eğim açısı deneyinin bilimsel ve adil (kontrollü) olması için aşağıdakilerden hangisi tüm denemelerde SABİT TUTULMALIDIR?', options:['Panelin eğim açısı','Şehir/konum, tarih, panel sayısı ve panel modeli','Elde edilen kWh sonucu','Öğrencinin tahmini'], correctIndex:1, explanation:'Kontrollü deneyde aynı anda yalnızca tek bir bağımsız değişken değiştirilir; konum, tarih ve panel modeli gibi diğer tüm koşullar sabit tutulur.' },
+      { id:'q14', category:'Bilimsel Süreç', timeLimit:25, text:'Aşağıdakilerden hangisi bilimsel olarak test edilebilir, iyi bir HİPOTEZ örneğidir?', options:['Güneş panelleri çok güzeldir.','Eğim açısı nedir?','Eğer panel eğim açısını 0°’den 35°’ye çıkarırsam yıllık üretim artar; çünkü ışınlar daha dik gelir.','Elektrik üretimi önemlidir.'], correctIndex:2, explanation:'İyi bir hipotez bağımsız ve bağımlı değişken arasındaki ilişkiyi, test edilebilir bir tahmini ve bilimsel gerekçesini ("çünkü...") içerir.' },
+      { id:'q15', category:'Bilimsel Süreç', timeLimit:20, text:'Simülasyon sonucunda elde ettiğin veriler başlangıçta kurduğun hipotezle uyuşmazsa bilimsel olarak ne yapmalısın?', options:['Verileri hipoteze uydurmak için değiştirmelisin','Deneyi silip bırakmalısın','Verileri olduğu gibi raporlayıp hipotezin neden desteklenmediğini kanıtlarla açıklamalısın','Hipotezi gizlemelisin'], correctIndex:2, explanation:'Bilimsel dürüstlükte veriler asla değiştirilmez; hipotezin desteklenmemesi de değerli bir bilimsel bulgudur ve verilerle açıklanır.' },
+      { id:'q16', category:'Bilimsel Süreç', timeLimit:20, text:'Aladdin’de 3 farklı eğim açısındaki paneli yan yana test ederken her panelin bireysel kWh değerini görmek için grafik altında hangi bölüme bakılır?', options:['Ayrıntılı Dağılım','Giriş Ekranı','Öğretmen Ayarları','Pusula'], correctIndex:0, explanation:'Grafik penceresinde bireysel çıktılar açıkken altta çıkan "Ayrıntılı Dağılım" her panelin kWh üretimini tek tek gösterir ve tabloya aktarılabilir.' }
+    ];
+
+    // API URL: same-origin on Vercel/HTTPS, fallback to Vercel production API when opened from local lab server
+    const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /^192\.168\.|^10\.|^172\./.test(location.hostname))
+      ? 'https://aladdin-turkce.vercel.app/api/quiz'
+      : '/api/quiz';
+
+    // URL query params from Aladdin parent (e.g. ?name=Ayse&okulNo=1234&embed=1)
+    const params = new URLSearchParams(location.search);
+    const prefillName = (params.get('name') || '').trim();
+    const prefillOkulNo = (params.get('okulNo') || '').trim();
+    const isEmbedded = params.get('embed') === '1' || window.self !== window.top;
+
+    // State
+    let soundEnabled = true;
+    let audioCtx = null;
+    let questions = loadQuestions();
+
+    // Solo state
+    let solo = null;
+    let soloTimerId = null;
+
+    // Live Host state
+    let host = null;
+    let hostPollId = null;
+    let hostTickId = null;
+
+    // Live Student state
+    let stu = null;
+    let stuPollId = null;
+    let stuTickId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== SOUND (Web Audio API) ====================
+    function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(gainVal, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      } catch {}
+    }
+    const sfx = {
+      correct: () => { playTone(523.25, 0.12, 'triangle', 0.14, 0); playTone(659.25, 0.12, 'triangle', 0.14, 0.09); playTone(783.99, 0.22, 'triangle', 0.16, 0.18); },
+      wrong: () => { playTone(240, 0.18, 'sawtooth', 0.08, 0); playTone(180, 0.26, 'sawtooth', 0.08, 0.15); },
+      tick: () => { playTone(880, 0.04, 'sine', 0.05, 0); },
+      fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.14, i * 0.11)); }
+    };
+
+    // ==================== CONFETTI ====================
+    function launchConfetti() {
+      const cv = $('confetti-canvas');
+      const ctx = cv.getContext('2d');
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+      const colors = ['#e21b3c', '#1368ce', '#d89e00', '#26890c', '#a855f7', '#ffffff'];
+      const parts = Array.from({ length: 110 }, () => ({
+        x: Math.random() * cv.width,
+        y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+        frame++;
+        if (frame < 150) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, cv.width, cv.height);
+      }
+      draw();
+    }
+
+    // ==================== STORAGE ====================
+    function loadQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_Q_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+    }
+    function saveQuestions() {
+      try { localStorage.setItem(STORAGE_Q_KEY, JSON.stringify(questions)); } catch {}
+      refreshCategorySelects();
+      renderEditorList();
+    }
+    function loadSoloHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_HIST_KEY) || '[]'); } catch { return []; }
+    }
+    function saveSoloScore(entry) {
+      const hist = loadSoloHistory();
+      hist.push(entry);
+      hist.sort((a, b) => b.score - a.score);
+      try { localStorage.setItem(STORAGE_HIST_KEY, JSON.stringify(hist.slice(0, 10))); } catch {}
+      renderSoloHistory();
+    }
+    function renderSoloHistory() {
+      const hist = loadSoloHistory();
+      const box = $('solo-history-list');
+      if (!hist.length) {
+        box.textContent = 'Henüz bireysel yarışma tamamlanmadı.';
+        return;
+      }
+      box.innerHTML = '<table class="lb-table"><thead><tr><th>#</th><th>Öğrenci</th><th>Konu</th><th>Doğru</th><th>Puan</th></tr></thead><tbody>' +
+        hist.slice(0, 5).map((h, i) => `<tr><td>${i + 1}</td><td><strong>${esc(h.name)}</strong></td><td>${esc(h.category)}</td><td>${h.correct}/${h.total}</td><td><strong>${h.score}</strong></td></tr>`).join('') +
+        '</tbody></table>';
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function refreshCategorySelects() {
+      const cats = Array.from(new Set(questions.map(q => q.category || 'Genel')));
+      const opts = `<option value="ALL">Tümü (${questions.length} Soru)</option>` +
+        cats.map(c => {
+          const cnt = questions.filter(q => (q.category || 'Genel') === c).length;
+          return `<option value="${esc(c)}">${esc(c)} (${cnt} Soru)</option>`;
+        }).join('');
+      $('solo-cat').innerHTML = opts;
+      $('host-cat').innerHTML = opts;
+      $('q-total-badge').textContent = String(questions.length);
+    }
+
+    function pickQuestionSet(cat, countVal) {
+      let pool = cat === 'ALL' ? [...questions] : questions.filter(q => (q.category || 'Genel') === cat);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      if (countVal !== 'all') pool = pool.slice(0, Number(countVal) || 10);
+      return pool;
+    }
+
+    // ==================== NAVIGATION ====================
+    function stopAllTimers() {
+      clearInterval(soloTimerId); soloTimerId = null;
+      clearInterval(hostPollId); hostPollId = null;
+      clearInterval(hostTickId); hostTickId = null;
+      clearInterval(stuPollId); stuPollId = null;
+      clearInterval(stuTickId); stuTickId = null;
+    }
+    function showView(viewId) {
+      ['view-home', 'view-solo', 'view-solo-result', 'view-host', 'view-student', 'view-editor'].forEach(id => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    // ==================== SOLO MODE ====================
+    function startSolo() {
+      stopAllTimers();
+      const name = ($('solo-name').value || '').trim() || 'Öğrenci';
+      const cat = $('solo-cat').value;
+      const countVal = $('solo-count').value;
+      const set = pickQuestionSet(cat, countVal);
+      if (!set.length) return alert('Bu kategoride soru bulunamadı.');
+
+      solo = { name, catLabel: cat === 'ALL' ? 'Tüm Konular' : cat, questions: set, index: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: false, history: [], startTime: 0 };
+      $('solo-player-pill').textContent = '👤 ' + name;
+      showView('view-solo');
+      renderSoloQuestion();
+    }
+
+    function renderSoloQuestion() {
+      clearInterval(soloTimerId);
+      const q = solo.questions[solo.index];
+      solo.answered = false;
+      solo.startTime = Date.now();
+      const limit = q.timeLimit || 20;
+
+      $('solo-progress').textContent = `Soru ${solo.index + 1} / ${solo.questions.length}`;
+      $('solo-score-pill').textContent = `⭐ ${solo.score} Puan`;
+      if (solo.streak >= 2) {
+        $('solo-streak-pill').textContent = `🔥 ${solo.streak} Seri`;
+        $('solo-streak-pill').classList.remove('hidden');
+      } else {
+        $('solo-streak-pill').classList.add('hidden');
+      }
+      $('solo-q-cat').textContent = q.category || 'Bilgi Yarışması';
+      $('solo-q-text').textContent = q.text;
+      $('solo-feedback').classList.add('hidden');
+
+      const optsEl = $('solo-options');
+      optsEl.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = `opt-btn opt-${i}`;
+        b.innerHTML = `<span class="opt-shape">${SHAPES[i]}</span><span>${esc(opt)}</span><span class="opt-badge"></span>`;
+        b.onclick = () => submitSoloAnswer(i);
+        optsEl.appendChild(b);
+      });
+
+      const timerEl = $('solo-timer');
+      const barEl = $('solo-timer-bar');
+      timerEl.textContent = String(limit);
+      timerEl.classList.remove('urgent');
+      barEl.style.width = '100%';
+
+      let lastSec = limit;
+      soloTimerId = setInterval(() => {
+        const elapsed = (Date.now() - solo.startTime) / 1000;
+        const rem = Math.max(0, limit - elapsed);
+        const sec = Math.ceil(rem);
+        timerEl.textContent = String(sec);
+        barEl.style.width = `${Math.max(0, (rem / limit) * 100)}%`;
+        if (sec <= 5 && sec > 0) {
+          timerEl.classList.add('urgent');
+          if (sec !== lastSec) sfx.tick();
+        }
+        lastSec = sec;
+        if (rem <= 0) {
+          clearInterval(soloTimerId);
+          submitSoloAnswer(-1);
+        }
+      }, 150);
+    }
+
+    function submitSoloAnswer(choice) {
+      if (solo.answered) return;
+      solo.answered = true;
+      clearInterval(soloTimerId);
+
+      const q = solo.questions[solo.index];
+      const limitMs = (q.timeLimit || 20) * 1000;
+      const elapsedMs = Math.min(limitMs, Date.now() - solo.startTime);
+      const isCorrect = choice === q.correctIndex;
+
+      let pts = 0;
+      if (isCorrect) {
+        solo.correct++;
+        solo.streak++;
+        if (solo.streak > solo.bestStreak) solo.bestStreak = solo.streak;
+        const speedBonus = Math.round(500 * Math.max(0, 1 - elapsedMs / limitMs));
+        const streakBonus = solo.streak >= 3 ? 150 : solo.streak === 2 ? 75 : 0;
+        pts = 500 + speedBonus + streakBonus;
+        solo.score += pts;
+        sfx.correct();
+      } else {
+        solo.streak = 0;
+        sfx.wrong();
+      }
+
+      solo.history.push({ q, choice, isCorrect, pts });
+
+      const btns = $('solo-options').querySelectorAll('button');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correctIndex) {
+          b.classList.add('correct');
+          b.querySelector('.opt-badge').textContent = '✓';
+        } else if (i === choice) {
+          b.classList.add('wrong-picked');
+          b.querySelector('.opt-badge').textContent = '✗';
+        } else {
+          b.classList.add('dimmed');
+        }
+      });
+
+      $('solo-score-pill').textContent = `⭐ ${solo.score} Puan`;
+      const fb = $('solo-feedback');
+      fb.className = `feedback-box ${isCorrect ? 'ok' : 'bad'}`;
+      $('solo-fb-title').textContent = isCorrect
+        ? `🎉 Harika! +${pts} Puan${solo.streak >= 2 ? ` (🔥 ${solo.streak} seri)` : ''}`
+        : (choice === -1 ? '⏱️ Süre Doldu!' : '❌ Yanlış Cevap');
+      $('solo-fb-exp').textContent = q.explanation || `Doğru cevap: ${q.options[q.correctIndex]}`;
+      $('btn-solo-next').textContent = solo.index + 1 >= solo.questions.length ? 'Sonuçları Gör 🏆' : 'Sonraki Soru →';
+      fb.classList.remove('hidden');
+    }
+
+    function finishSolo() {
+      const pct = Math.round((solo.correct / solo.questions.length) * 100);
+      saveSoloScore({ name: solo.name, category: solo.catLabel, correct: solo.correct, total: solo.questions.length, score: solo.score, date: Date.now() });
+      $('solo-res-emoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '💪';
+      $('solo-res-title').textContent = pct >= 80 ? `Muhteşem, ${solo.name}!` : pct >= 50 ? `Güzel Çalışma, ${solo.name}!` : `Tekrar Dene, ${solo.name}!`;
+      $('solo-res-sub').textContent = `${solo.catLabel} · Başarı oranı: %${pct}`;
+      $('solo-res-score').textContent = String(solo.score);
+      $('solo-res-correct').textContent = `${solo.correct} / ${solo.questions.length}`;
+      $('solo-res-streak').textContent = String(solo.bestStreak);
+
+      const wrongs = solo.history.filter(h => !h.isCorrect);
+      if (wrongs.length) {
+        $('solo-review').innerHTML = '<h4 style="margin-bottom:8px; font-size:15px;">📖 Gözden Geçirilecek Sorular</h4>' +
+          wrongs.map(w => `<div style="background:#fef2f2; border-left:4px solid #dc2626; padding:10px 12px; border-radius:8px; margin-bottom:8px; font-size:13.5px;">
+            <div style="font-weight:800; margin-bottom:3px;">${esc(w.q.text)}</div>
+            <div style="color:#166534; font-weight:700;">Doğru cevap: ${esc(w.q.options[w.q.correctIndex])}</div>
+            ${w.q.explanation ? `<div style="color:#475569; margin-top:2px;">${esc(w.q.explanation)}</div>` : ''}
+          </div>`).join('');
+      } else {
+        $('solo-review').innerHTML = '<div class="alert alert-ok" style="text-align:center;">🌟 Tüm soruları doğru yanıtladın!</div>';
+      }
+      showView('view-solo-result');
+      if (pct >= 60) { sfx.fanfare(); launchConfetti(); }
+    }
+
+    // ==================== API HELPER ====================
+    async function apiPost(payload) {
+      const res = await fetch(API_BASE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: 'Geçersiz sunucu yanıtı.' }));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+    async function apiGetState(pin, extraQuery) {
+      const res = await fetch(`${API_BASE}?pin=${encodeURIComponent(pin)}&${extraQuery}&_t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json().catch(() => ({ ok: false, error: 'Sunucu yanıtı alınamadı.' }));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderPodium(containerEl, list) {
+      const top = (list || []).slice(0, 3);
+      if (!top.length) { containerEl.innerHTML = '<div style="color:var(--muted);">Katılımcı yok.</div>'; return; }
+      const medals = ['🥇', '🥈', '🥉'];
+      containerEl.innerHTML = top.map((p, idx) => `
+        <div class="pod-step pod-${idx + 1}">
+          <div class="pod-medal">${medals[idx]}</div>
+          <div class="pod-name">${esc(p.name)}</div>
+          <div class="pod-score">${p.score} Puan</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== LIVE HOST ====================
+    async function createLiveRoom() {
+      const errEl = $('host-err');
+      errEl.classList.add('hidden');
+      const set = pickQuestionSet($('host-cat').value, $('host-count').value);
+      if (!set.length) { errEl.textContent = 'Bu kategoride soru yok.'; errEl.classList.remove('hidden'); return; }
+      const title = ($('host-title').value || '').trim() || 'Aladdin Bilgi Yarışması';
+
+      $('btn-create-live').disabled = true;
+      try {
+        const res = await apiPost({ action: 'create', title, questions: set });
+        stopAllTimers();
+        host = { pin: res.pin, hostToken: res.hostToken, state: res.state, autoRevealedIdx: -1, confettiDone: false };
+        const joinUrl = `${location.origin.includes('vercel.app') ? location.origin : 'https://aladdin-turkce.vercel.app'}/yarisma`;
+        $('host-room-title').textContent = title;
+        $('host-join-url').textContent = joinUrl.replace(/^https?:\/\//, '');
+        $('host-join-url-big').textContent = joinUrl.replace(/^https?:\/\//, '');
+        $('host-pin-mini').textContent = res.pin;
+        $('host-pin-big').textContent = `${res.pin.slice(0, 3)} ${res.pin.slice(3)}`;
+        showView('view-host');
+        renderHostState(res.state);
+        hostPollId = setInterval(pollHost, 1200);
+        hostTickId = setInterval(tickHostTimer, 200);
+      } catch (e) {
+        errEl.textContent = 'Oda açılamadı: ' + e.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        $('btn-create-live').disabled = false;
+      }
+    }
+
+    async function pollHost() {
+      if (!host) return;
+      try {
+        const st = await apiGetState(host.pin, `hostToken=${encodeURIComponent(host.hostToken)}`);
+        host.state = st;
+        renderHostState(st);
+      } catch {}
+    }
+
+    function tickHostTimer() {
+      if (!host || !host.state || host.state.status !== 'question' || !host.state.currentQuestion) return;
+      const q = host.state.currentQuestion;
+      const limit = q.timeLimit || 20;
+      const skew = host.state.serverNow ? (Date.now() - host.state._fetchedAt) : 0;
+      const elapsed = Math.max(0, ((host.state.serverNow + skew) - host.state.questionStartedAt) / 1000);
+      const rem = Math.max(0, limit - elapsed);
+      const sec = Math.ceil(rem);
+      const el = $('host-timer');
+      el.textContent = String(sec);
+      el.classList.toggle('urgent', sec <= 5 && sec > 0);
+      $('host-timer-bar').style.width = `${Math.max(0, (rem / limit) * 100)}%`;
+
+      // Auto-reveal when time expires or everyone answered
+      const allAnswered = host.state.playerCount > 0 && host.state.answeredCount >= host.state.playerCount;
+      if ((rem <= 0 || allAnswered) && host.autoRevealedIdx !== host.state.currentIndex) {
+        host.autoRevealedIdx = host.state.currentIndex;
+        hostAction('reveal');
+      }
+    }
+
+    function renderHostState(st) {
+      st._fetchedAt = Date.now();
+      ['host-stage-lobby', 'host-stage-question', 'host-stage-reveal', 'host-stage-finished'].forEach(id => $(id).classList.add('hidden'));
+
+      if (st.status === 'lobby') {
+        $('host-stage-lobby').classList.remove('hidden');
+        $('host-player-count').textContent = String(st.playerCount);
+        const chips = $('host-lobby-chips');
+        if (!st.allPlayers || st.allPlayers.length === 0) {
+          chips.innerHTML = '<span style="color:var(--muted); font-size:14px;">Öğrencilerin katılması bekleniyor...</span>';
+        } else {
+          chips.innerHTML = st.allPlayers.map(p => `<span class="chip">👤 ${esc(p.name)}</span>`).join('');
+        }
+      } else if (st.status === 'question' && st.currentQuestion) {
+        $('host-stage-question').classList.remove('hidden');
+        const q = st.currentQuestion;
+        $('host-q-progress').textContent = `Soru ${st.currentIndex + 1} / ${st.totalQuestions}`;
+        $('host-answered-pill').textContent = `Cevaplayan: ${st.answeredCount} / ${st.playerCount}`;
+        $('host-q-cat').textContent = q.category || 'Yarışma';
+        $('host-q-text').textContent = q.text;
+        $('host-options').innerHTML = q.options.map((o, i) => `<div class="opt-btn opt-${i}" style="cursor:default;"><span class="opt-shape">${SHAPES[i]}</span><span>${esc(o)}</span></div>`).join('');
+      } else if (st.status === 'reveal' && st.currentQuestion) {
+        $('host-stage-reveal').classList.remove('hidden');
+        const q = st.currentQuestion;
+        $('host-rev-title').textContent = `Soru ${st.currentIndex + 1} / ${st.totalQuestions} Sonucu`;
+        $('btn-host-next').textContent = st.currentIndex + 1 >= st.totalQuestions ? '🏆 Podyumu Göster' : 'Sonraki Soru →';
+        $('host-rev-answer').innerHTML = `✅ <strong>Doğru Cevap (${SHAPES[q.correctIndex]}):</strong> ${esc(q.options[q.correctIndex])}` +
+          (q.explanation ? `<div style="font-weight:500; margin-top:4px;">${esc(q.explanation)}</div>` : '');
+
+        const counts = st.answerCounts || [0, 0, 0, 0];
+        const maxC = Math.max(1, ...counts);
+        $('host-bar-chart').innerHTML = counts.map((c, i) => {
+          const pct = Math.round((c / maxC) * 100);
+          const isRight = i === q.correctIndex;
+          return `<div class="bar-col">
+            <div class="bar-val">${c}${isRight ? ' ✓' : ''}</div>
+            <div class="bar-fill" style="height:${Math.max(8, pct)}%; background:${BAR_COLORS[i]}; opacity:${isRight ? 1 : 0.45};"></div>
+            <div class="bar-lbl">${SHAPES[i]}</div>
+          </div>`;
+        }).join('');
+
+        const top5 = (st.leaderboard || []).slice(0, 5);
+        $('host-lb-table').innerHTML = '<thead><tr><th>Sıra</th><th>Öğrenci</th><th>Doğru</th><th>Bu Soru</th><th>Toplam Puan</th></tr></thead><tbody>' +
+          (top5.length ? top5.map(p => `<tr><td><strong>${p.rank}.</strong></td><td>${esc(p.name)}</td><td>${p.correctCount}</td><td style="color:#16a34a;font-weight:700;">+${p.lastPoints}</td><td><strong>${p.score}</strong></td></tr>`).join('')
+            : '<tr><td colspan="5" style="color:var(--muted);">Henüz katılımcı yok.</td></tr>') + '</tbody>';
+      } else if (st.status === 'finished') {
+        $('host-stage-finished').classList.remove('hidden');
+        renderPodium($('host-podium'), st.leaderboard || []);
+        const all = st.allPlayers || st.leaderboard || [];
+        $('host-final-table').innerHTML = '<thead><tr><th>Sıra</th><th>Öğrenci</th><th>Okul No</th><th>Doğru</th><th>Toplam Puan</th></tr></thead><tbody>' +
+          all.map(p => `<tr><td><strong>${p.rank}.</strong></td><td>${esc(p.name)}</td><td>${esc(p.okulNo || '-')}</td><td>${p.correctCount} / ${st.totalQuestions}</td><td><strong>${p.score}</strong></td></tr>`).join('') + '</tbody>';
+        if (!host.confettiDone) { host.confettiDone = true; sfx.fanfare(); launchConfetti(); }
+      }
+    }
+
+    async function hostAction(action) {
+      if (!host) return;
+      try {
+        const res = await apiPost({ action, pin: host.pin, hostToken: host.hostToken });
+        host.state = res.state;
+        renderHostState(res.state);
+      } catch (e) {
+        alert('İşlem başarısız: ' + e.message);
+      }
+    }
+
+    function exportHostCsv() {
+      if (!host || !host.state) return;
+      const rows = [['Sıra', 'Ad Soyad', 'Okul No', 'Doğru Sayısı', 'Toplam Soru', 'Toplam Puan']];
+      for (const p of (host.state.allPlayers || host.state.leaderboard || [])) {
+        rows.push([p.rank, p.name, p.okulNo || '', p.correctCount, host.state.totalQuestions, p.score]);
+      }
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Aladdin_Yarisma_${host.pin}.csv`;
+      a.click();
+    }
+
+    // ==================== LIVE STUDENT ====================
+    async function joinLiveRoom() {
+      const errEl = $('join-err');
+      errEl.classList.add('hidden');
+      const pin = ($('join-pin').value || '').replace(/\D/g, '');
+      const name = ($('join-name').value || '').trim();
+      if (pin.length !== 6) { errEl.textContent = 'Lütfen 6 haneli PIN kodunu girin.'; errEl.classList.remove('hidden'); return; }
+      if (!name) { errEl.textContent = 'Lütfen adınızı soyadınızı yazın.'; errEl.classList.remove('hidden'); return; }
+
+      $('btn-join-live').disabled = true;
+      try {
+        const res = await apiPost({ action: 'join', pin, name, okulNo: prefillOkulNo });
+        stopAllTimers();
+        stu = { pin, playerId: res.playerId, name, state: res.state, lastQIdx: -1, lastStatus: '', pickedChoice: -1, soundPlayedFor: '' };
+        $('stu-pin-pill').textContent = `PIN: ${pin}`;
+        $('stu-name-pill').textContent = `👤 ${name}`;
+        showView('view-student');
+        renderStudentState(res.state);
+        stuPollId = setInterval(pollStudent, 1200);
+        stuTickId = setInterval(tickStudentTimer, 200);
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        $('btn-join-live').disabled = false;
+      }
+    }
+
+    async function pollStudent() {
+      if (!stu) return;
+      try {
+        const st = await apiGetState(stu.pin, `playerId=${encodeURIComponent(stu.playerId)}`);
+        stu.state = st;
+        renderStudentState(st);
+      } catch {}
+    }
+
+    function tickStudentTimer() {
+      if (!stu || !stu.state || stu.state.status !== 'question' || !stu.state.currentQuestion) return;
+      const q = stu.state.currentQuestion;
+      const limit = q.timeLimit || 20;
+      const skew = stu.state.serverNow ? (Date.now() - stu.state._fetchedAt) : 0;
+      const elapsed = Math.max(0, ((stu.state.serverNow + skew) - stu.state.questionStartedAt) / 1000);
+      const rem = Math.max(0, limit - elapsed);
+      const sec = Math.ceil(rem);
+      const el = $('stu-timer');
+      el.textContent = String(sec);
+      el.classList.toggle('urgent', sec <= 5 && sec > 0);
+      $('stu-timer-bar').style.width = `${Math.max(0, (rem / limit) * 100)}%`;
+    }
+
+    function renderStudentState(st) {
+      st._fetchedAt = Date.now();
+      if (st.me) $('stu-score-pill').textContent = `⭐ ${st.me.score} Puan`;
+      ['stu-stage-lobby', 'stu-stage-question', 'stu-stage-reveal', 'stu-stage-finished'].forEach(id => $(id).classList.add('hidden'));
+
+      if (st.status === 'lobby') {
+        $('stu-stage-lobby').classList.remove('hidden');
+        $('stu-lobby-count').textContent = `Şu an odada ${st.playerCount} öğrenci var.`;
+      } else if (st.status === 'question' && st.currentQuestion) {
+        $('stu-stage-question').classList.remove('hidden');
+        const q = st.currentQuestion;
+        const already = Boolean(st.me && st.me.currentAnswer);
+
+        if (stu.lastQIdx !== st.currentIndex || stu.lastStatus !== 'question') {
+          stu.lastQIdx = st.currentIndex;
+          stu.lastStatus = 'question';
+          stu.pickedChoice = already ? st.me.currentAnswer.choice : -1;
+          $('stu-q-progress').textContent = `Soru ${st.currentIndex + 1} / ${st.totalQuestions}`;
+          $('stu-q-text').textContent = q.text;
+          const optsEl = $('stu-options');
+          optsEl.innerHTML = '';
+          q.options.forEach((opt, i) => {
+            const b = document.createElement('button');
+            b.className = `opt-btn opt-${i}`;
+            b.innerHTML = `<span class="opt-shape">${SHAPES[i]}</span><span>${esc(opt)}</span><span class="opt-badge"></span>`;
+            b.onclick = () => submitStudentAnswer(st.currentIndex, i);
+            optsEl.appendChild(b);
+          });
+        }
+        const answeredNow = already || stu.pickedChoice >= 0;
+        $('stu-waiting-reveal').classList.toggle('hidden', !answeredNow);
+        if (answeredNow) {
+          const picked = already ? st.me.currentAnswer.choice : stu.pickedChoice;
+          $('stu-options').querySelectorAll('button').forEach((b, i) => {
+            b.disabled = true;
+            if (i === picked) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
+            else b.classList.add('dimmed');
+          });
+        }
+      } else if (st.status === 'reveal' && st.currentQuestion) {
+        stu.lastStatus = 'reveal';
+        $('stu-stage-reveal').classList.remove('hidden');
+        const q = st.currentQuestion;
+        const ans = st.me && st.me.currentAnswer;
+        const isCorrect = Boolean(ans && ans.isCorrect);
+        const box = $('stu-reveal-box');
+        box.className = `feedback-box ${isCorrect ? 'ok' : 'bad'}`;
+        $('stu-rev-title').textContent = isCorrect ? '🎉 Doğru Cevap!' : (ans ? '❌ Yanlış Cevap' : '⏱️ Cevap Verilmedi');
+        $('stu-rev-pts').textContent = isCorrect ? `+${ans.points} Puan` : '+0 Puan';
+        $('stu-rev-exp').textContent = `Doğru cevap (${SHAPES[q.correctIndex]}): ${q.options[q.correctIndex]}` + (q.explanation ? ` — ${q.explanation}` : '');
+        $('stu-rev-rank').textContent = st.me ? `📊 Güncel Sıralaman: ${st.me.rank || '-'} / ${st.playerCount}  ·  Toplam: ${st.me.score} Puan${st.me.streak >= 2 ? `  ·  🔥 ${st.me.streak} Seri` : ''}` : '';
+
+        const soundKey = `rev-${st.currentIndex}`;
+        if (stu.soundPlayedFor !== soundKey) {
+          stu.soundPlayedFor = soundKey;
+          isCorrect ? sfx.correct() : sfx.wrong();
+        }
+      } else if (st.status === 'finished') {
+        stu.lastStatus = 'finished';
+        $('stu-stage-finished').classList.remove('hidden');
+        if (st.me) {
+          $('stu-fin-rank').textContent = `Sıralaman: ${st.me.rank}. / ${st.playerCount} 🏆`;
+          $('stu-fin-score').textContent = `Toplam Puan: ${st.me.score} · Doğru: ${st.me.correctCount} / ${st.totalQuestions}`;
+        }
+        renderPodium($('stu-podium'), st.leaderboard || []);
+        if (stu.soundPlayedFor !== 'fin') {
+          stu.soundPlayedFor = 'fin';
+          sfx.fanfare();
+          launchConfetti();
+        }
+      }
+    }
+
+    async function submitStudentAnswer(qIndex, choice) {
+      if (!stu || stu.pickedChoice >= 0) return;
+      stu.pickedChoice = choice;
+      $('stu-waiting-reveal').classList.remove('hidden');
+      $('stu-options').querySelectorAll('button').forEach((b, i) => {
+        b.disabled = true;
+        if (i === choice) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
+        else b.classList.add('dimmed');
+      });
+      try {
+        const res = await apiPost({ action: 'answer', pin: stu.pin, playerId: stu.playerId, qIndex, choice });
+        stu.state = res.state;
+      } catch {}
+    }
+
+    // ==================== QUESTION EDITOR ====================
+    function showEdMsg(text, isErr = false) {
+      const el = $('ed-msg');
+      el.textContent = text;
+      el.className = `alert ${isErr ? 'alert-err' : 'alert-ok'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function clearEdForm() {
+      $('ed-id').value = '';
+      $('ed-form-title').textContent = '➕ Yeni Soru Ekle';
+      $('ed-text').value = '';
+      for (let i = 0; i < 4; i++) $(`ed-opt-${i}`).value = '';
+      $('ed-correct').value = '0';
+      $('ed-exp').value = '';
+      $('ed-time').value = '20';
+      $('btn-ed-cancel').classList.add('hidden');
+    }
+
+    function renderEditorList() {
+      $('ed-count').textContent = String(questions.length);
+      const listEl = $('ed-list');
+      listEl.innerHTML = questions.map((q, idx) => `
+        <div class="q-item">
+          <div style="flex:1;">
+            <div class="q-item-title">${idx + 1}. ${esc(q.text)}</div>
+            <div class="q-item-meta">
+              <strong>${esc(q.category || 'Genel')}</strong> · ${q.timeLimit || 20} sn · Doğru: <strong>${SHAPES[q.correctIndex]} ${esc(q.options[q.correctIndex])}</strong>
+            </div>
+          </div>
+          <div class="row" style="flex-shrink:0;">
+            <button class="btn btn-light btn-sm" data-edit="${esc(q.id)}">Düzenle</button>
+            <button class="btn btn-danger btn-sm" data-del="${esc(q.id)}">Sil</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit]').forEach(b => {
+        b.onclick = () => {
+          const q = questions.find(x => x.id === b.dataset.edit);
+          if (!q) return;
+          $('ed-id').value = q.id;
+          $('ed-form-title').textContent = '✏️ Soruyu Düzenle';
+          $('ed-cat').value = ['Güneş Enerjisi', 'Bilimsel Süreç', 'Özel Sorularım'].includes(q.category) ? q.category : 'Özel Sorularım';
+          $('ed-time').value = String(q.timeLimit || 20);
+          $('ed-text').value = q.text;
+          for (let i = 0; i < 4; i++) $(`ed-opt-${i}`).value = q.options[i] || '';
+          $('ed-correct').value = String(q.correctIndex || 0);
+          $('ed-exp').value = q.explanation || '';
+          $('btn-ed-cancel').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+      listEl.querySelectorAll('[data-del]').forEach(b => {
+        b.onclick = () => {
+          if (questions.length <= 1) return showEdMsg('En az 1 soru kalmalıdır.', true);
+          questions = questions.filter(x => x.id !== b.dataset.del);
+          saveQuestions();
+          showEdMsg('Soru silindi.');
+        };
+      });
+    }
+
+    function saveEdForm() {
+      const text = $('ed-text').value.trim();
+      const opts = [0, 1, 2, 3].map(i => $(`ed-opt-${i}`).value.trim());
+      if (!text || opts.some(o => !o)) {
+        return showEdMsg('Lütfen soru metnini ve 4 seçeneğin tamamını doldurun.', true);
+      }
+      const id = $('ed-id').value || ('cq-' + Date.now().toString(36));
+      const item = {
+        id,
+        category: $('ed-cat').value,
+        timeLimit: Number($('ed-time').value) || 20,
+        text,
+        options: opts,
+        correctIndex: Number($('ed-correct').value) || 0,
+        explanation: $('ed-exp').value.trim()
+      };
+      const idx = questions.findIndex(x => x.id === id);
+      if (idx >= 0) questions[idx] = item;
+      else questions.unshift(item);
+      saveQuestions();
+      clearEdForm();
+      showEdMsg(idx >= 0 ? 'Soru güncellendi!' : 'Yeni soru eklendi!');
+    }
+
+    // ==================== WIRE UP EVENTS ====================
+    $('btn-sound').onclick = () => {
+      soundEnabled = !soundEnabled;
+      $('btn-sound').textContent = soundEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı';
+    };
+    $('btn-nav-home').onclick = () => { stopAllTimers(); host = null; stu = null; showView('view-home'); };
+    $('btn-nav-editor').onclick = () => { stopAllTimers(); renderEditorList(); showView('view-editor'); };
+    $('btn-open-editor-2').onclick = () => { stopAllTimers(); renderEditorList(); showView('view-editor'); };
+    $('btn-back-aladdin').onclick = () => {
+      if (isEmbedded) {
+        try { window.parent.postMessage({ type: 'aladdin-close-quiz' }, '*'); } catch {}
+      } else {
+        location.href = './';
+      }
+    };
+    if (isEmbedded) $('btn-back-aladdin').textContent = '✕ Kapat';
+
+    $('btn-start-solo').onclick = startSolo;
+    $('btn-solo-next').onclick = () => {
+      solo.index++;
+      if (solo.index >= solo.questions.length) finishSolo();
+      else renderSoloQuestion();
+    };
+    $('btn-solo-replay').onclick = startSolo;
+    $('btn-solo-home').onclick = () => { stopAllTimers(); showView('view-home'); };
+
+    $('btn-create-live').onclick = createLiveRoom;
+    $('btn-host-start').onclick = () => hostAction('start');
+    $('btn-host-reveal').onclick = () => hostAction('reveal');
+    $('btn-host-next').onclick = () => hostAction('next');
+    $('btn-host-csv').onclick = exportHostCsv;
+    $('btn-host-leave').onclick = () => { stopAllTimers(); host = null; showView('view-home'); };
+    $('btn-host-done').onclick = () => { stopAllTimers(); host = null; showView('view-home'); };
+
+    $('btn-join-live').onclick = joinLiveRoom;
+    $('join-pin').addEventListener('keydown', e => { if (e.key === 'Enter') joinLiveRoom(); });
+    $('btn-stu-leave').onclick = () => { stopAllTimers(); stu = null; showView('view-home'); };
+    $('btn-stu-home').onclick = () => { stopAllTimers(); stu = null; showView('view-home'); };
+
+    $('btn-ed-save').onclick = saveEdForm;
+    $('btn-ed-cancel').onclick = clearEdForm;
+    $('btn-ed-reset').onclick = () => {
+      if (!confirm('Tüm özel sorular silinip 16 varsayılan soruya dönülsün mü?')) return;
+      questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveQuestions();
+      clearEdForm();
+      showEdMsg('Varsayılan 16 soru geri yüklendi.');
+    };
+    $('btn-ed-export').onclick = () => {
+      const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'aladdin-yarisma-sorulari.json';
+      a.click();
+    };
+    $('inp-ed-import').onchange = (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const arr = JSON.parse(String(reader.result || ''));
+          if (!Array.isArray(arr) || !arr.length) throw new Error('Geçersiz soru listesi');
+          questions = arr.map((q, i) => ({
+            id: q.id || ('imp-' + i + '-' + Date.now().toString(36)),
+            category: q.category || 'Özel Sorularım',
+            timeLimit: Number(q.timeLimit) || 20,
+            text: String(q.text || ''),
+            options: Array.isArray(q.options) ? q.options.slice(0, 4) : ['A', 'B', 'C', 'D'],
+            correctIndex: Math.min(3, Math.max(0, Number(q.correctIndex) || 0)),
+            explanation: String(q.explanation || '')
+          }));
+          saveQuestions();
+          showEdMsg(`${questions.length} soru başarıyla içe aktarıldı!`);
+        } catch (err) {
+          showEdMsg('JSON dosyası okunamadı: ' + err.message, true);
+        }
+      };
+      reader.readAsText(f);
+      ev.target.value = '';
+    };
+
+    // Init
+    if (prefillName) {
+      $('solo-name').value = prefillName;
+      $('join-name').value = prefillName;
+    }
+    refreshCategorySelects();
+    renderSoloHistory();
+  })();
+  </script>
+</body>
+</html>

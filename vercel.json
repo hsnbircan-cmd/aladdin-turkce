@@ -4,11 +4,13 @@
     { "source": "/aladdin/", "destination": "/", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/((?!assets/|fonts/|.*\\..*).*)", "destination": "/index.html" }
+    { "source": "/yarisma", "destination": "/yarisma.html" },
+    { "source": "/yarisma/", "destination": "/yarisma.html" },
+    { "source": "/((?!api/|assets/|fonts/|.*\\..*).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/(index.html|sw.js|registerSW.js)",
+      "source": "/(index.html|yarisma.html|sw.js|registerSW.js)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]
