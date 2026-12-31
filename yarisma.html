@@ -527,6 +527,12 @@
               </select>
             </div>
           </div>
+          <div class="row" style="margin-bottom:10px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer;">
+              <input type="checkbox" id="host-shuffle-stu" checked />
+              Öğrenci şık renklerini ayrı karıştır (kopya önleme)
+            </label>
+          </div>
           <div id="host-err" class="alert alert-err hidden"></div>
           <button class="btn btn-amber" id="btn-create-live">📡 Canlı Oda Oluştur</button>
         </div>
@@ -535,7 +541,7 @@
       <div class="card" id="solo-history-card" style="padding:16px 20px;">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <strong style="font-size:15px;">🏅 Bu Bilgisayardaki En İyi Bireysel Skorlar</strong>
-          <button class="btn btn-light btn-sm" id="btn-open-editor-2">🔒 Öğretmen Soru Yönetimi (<span id="q-total-badge">16</span>)</button>
+          <button class="btn btn-light btn-sm" id="btn-open-editor-2">🔒 Öğretmen Soru Yönetimi (<span id="q-total-badge">36</span>+)</button>
         </div>
         <div id="solo-history-list" style="font-size:13.5px; color:var(--muted);">Henüz bireysel yarışma tamamlanmadı.</div>
       </div>
@@ -854,12 +860,15 @@
 
   <script>
   (() => {
-    const STORAGE_Q_KEY = 'aladdin_quiz_questions_v1';
+    const STORAGE_Q_KEY = 'aladdin_quiz_questions_v2';
+    const STORAGE_Q_OLD = 'aladdin_quiz_questions_v1';
+    const STORAGE_SEEN_KEY = 'aladdin_quiz_seen_v2';
     const STORAGE_HIST_KEY = 'aladdin_quiz_solo_history_v1';
     const SHAPES = ['▲', '◆', '●', '■'];
     const BAR_COLORS = ['#e21b3c', '#1368ce', '#d89e00', '#26890c'];
 
     const DEFAULT_QUESTIONS = [
+      // === GÜNEŞ ENERJİSİ & 3B TASARIM (22 SORU) ===
       { id:'q1', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş ışınları bir güneş paneline hangi açıyla geldiğinde birim alana düşen enerji en yüksek olur?', options:['30° yatay açıyla','90° dik açıyla','0° paralel açıyla','180° ters açıyla'], correctIndex:1, explanation:'Güneş ışınları panele 90° dik geldiğinde ışınlar en dar alana yoğunlaşır ve maksimum enerji üretilir.' },
       { id:'q2', category:'Güneş Enerjisi', timeLimit:20, text:'Türkiye (Kuzey Yarımküre) için sabit bir güneş paneli yıl boyu en fazla elektrik üretmek üzere hangi yöne bakmalıdır?', options:['Kuzey','Güney','Doğu','Batı'], correctIndex:1, explanation:'Kuzey Yarımküre’de Güneş gün boyunca gökyüzünün güney kısmında hareket ettiği için güneye bakan paneller en yüksek verimi verir.' },
       { id:'q3', category:'Güneş Enerjisi', timeLimit:20, text:'Bir güneş panelinin gün sonunda ürettiği toplam elektrik enerjisi miktarı hangi birimle ifade edilir?', options:['Watt (W)','Volt (V)','Kilovat-saat (kWh)','Amper (A)'], correctIndex:2, explanation:'Watt anlık güç birimidir; toplam üretilen veya tüketilen elektrik enerjisi Kilovat-saat (kWh) ile ölçülür.' },
@@ -870,13 +879,202 @@
       { id:'q8', category:'Güneş Enerjisi', timeLimit:20, text:'Bir binada duvar ve çatı ısı yalıtımını artırmak yıllık bina enerji tüketimini nasıl etkiler?', options:['Sadece ısıtmayı artırır','Hem ısıtma hem soğutma ihtiyacını azaltır','Güneş paneli üretimini düşürür','Hiçbir değişiklik yapmaz'], correctIndex:1, explanation:'İyi yalıtım kışın ısının dışarı kaçmasını, yazın ise dışarıdaki sıcağın içeri girmesini engelleyerek hem ısıtma hem soğutma yükünü azaltır.' },
       { id:'q9', category:'Güneş Enerjisi', timeLimit:20, text:'Kuzey Yarımküre’de kışın pasif güneş ısınmasından en çok yararlanmak için büyük pencereler hangi cepheye yerleştirilmelidir?', options:['Kuzey cephesi','Güney cephesi','Sadece çatı altı','Kuzeybatı cephesi'], correctIndex:1, explanation:'Kışın Güneş güney gökyüzünde alçak bir yay çizdiği için güney cephe pencereleri doğrudan güneş ışığı alarak iç mekânı doğal olarak ısıtır.' },
       { id:'q10', category:'Güneş Enerjisi', timeLimit:20, text:'Ekvator’dan kuzeye doğru gidildikçe (enlem arttıkça) yıllık en verimli sabit panel eğim açısı genellikle nasıl değişir?', options:['Artar (bulunulan enleme yakın olur)','Sıfıra düşer','Her zaman 90° olur','Enlemle ilgisi yoktur'], correctIndex:0, explanation:'Yıllık toplam üretim için ideal sabit eğim açısı genellikle bulunulan şehrin enlem değerine yakındır (ör. Ankara ~40° için ~30°–35°).' },
+      { id:'q17', category:'Güneş Enerjisi', timeLimit:20, text:'Yaz aylarında güneş panellerinin yüzeyi aşırı ısındığında elektrik üretim verimi genellikle nasıl etkilenir?', options:['Verim biraz düşer','Verim iki katına çıkar','Hiç değişmez','Panel elektrik tüketmeye başlar'], correctIndex:0, explanation:'Güneş hücreleri belirli bir sıcaklığın (genellikle 25°C) üzerine çıktıkça gerilim düştüğü için panel veriminde azalma görülür.' },
+      { id:'q18', category:'Güneş Enerjisi', timeLimit:20, text:'Çok sıcak ve güneşli bir iklimde binanın soğutma (klima) enerjisini azaltmak için çatı rengi nasıl seçilmelidir?', options:['Koyu siyah (düşük albedo)','Açık beyaz (yüksek albedo)','Koyu kahverengi','Çatı rengi ısıyı etkilemez'], correctIndex:1, explanation:'Beyaz/açık renkli çatılar yüksek albedo sayesinde güneş ışınlarının büyük bölümünü yansıtarak binanın aşırı ısınmasını önler.' },
+      { id:'q19', category:'Güneş Enerjisi', timeLimit:20, text:'Çift yüzlü (bifacial) bir güneş panelinin tek yüzlü panele göre temel avantajı nedir?', options:['Yalnızca yağmurda çalışması','Zeminden yansıyan ışığı arka yüzeyinden de toplayabilmesi','Gölge oluşturmaması','Eğim açısına gerek duymaması'], correctIndex:1, explanation:'Çift yüzlü paneller hem üst yüzeyden doğrudan güneş ışığını hem de alt yüzeyden (özellikle açık renkli yüksek albedolu zeminden) yansıyan ışığı toplar.' },
+      { id:'q20', category:'Güneş Enerjisi', timeLimit:20, text:'Aynı şehirde öğle saat 12:00’de bir ağacın gölgesi hangi mevsimde daha UZUN olur?', options:['Yaz (Haziran)','Kış (Aralık)','Her mevsimde aynıdır','İlkbahar (Mayıs)'], correctIndex:1, explanation:'Kışın Güneş gökyüzünde daha alçak bir açıyla yer aldığı için cisimlerin gölgeleri yaza kıyasla çok daha uzun düşer.' },
+      { id:'q21', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş enerjisi sistemlerinde batarya (akü) depolama birimi neden kullanılır?', options:['Panelin eğim açısını değiştirmek için','Gündüz üretilen fazla enerjiyi gece veya bulutlu saatlerde kullanmak için','Güneş ışığını yansıtmak için','Rüzgâr hızını artırmak için'], correctIndex:1, explanation:'Bataryalar güneşli saatlerdeki fazla elektrik üretimini depolayarak Güneş battıktan sonra da enerji kullanımını sağlar.' },
+      { id:'q22', category:'Güneş Enerjisi', timeLimit:20, text:'Bir binanın "Net Sıfır Enerji" hedefine ulaşması ne anlama gelir?', options:['Binada hiç elektrik kullanılmaması','Binanın yıl boyu ürettiği yenilenebilir enerjinin tükettiğine eşit veya fazla olması','Pencerelerin tamamen kapatılması','Sadece yaz aylarında kullanılması'], correctIndex:1, explanation:'Net sıfır enerji binalarında verimli tasarım ve güneş/rüzgâr üretimi sayesinde yıllık üretim toplam tüketime eşit veya ondan fazladır.' },
+      { id:'q23', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş kulesi sistemlerinde heliostat (ayna) dizileri ne işe yarar?', options:['Elektriği doğrudan üretir','Güneş ışınlarını merkezdeki kule alıcısına yansıtıp odaklar','Binaları gölgelendirir','Yağmur suyu toplar'], correctIndex:1, explanation:'Heliostat aynaları Güneş’i izleyerek ışınları merkezi kuledeki alıcıya yoğunlaştırır ve yüksek ısıdan elektrik üretilir.' },
+      { id:'q24', category:'Güneş Enerjisi', timeLimit:20, text:'Kuzey Yarımküre’de sabit bir panel doğuya (90° azimut) çevrilirse en yüksek günlük üretim hangi saatlerde gerçekleşir?', options:['Sabah saatlerinde','Öğleden sonra geç saatlerde','Gece yarısı','Akşam günbatımından sonra'], correctIndex:0, explanation:'Güneş doğudan doğduğu için doğuya bakan paneller sabah saatlerinde ışınları daha dik alır ve üretim zirvesini sabah yapar.' },
+      { id:'q25', category:'Güneş Enerjisi', timeLimit:20, text:'Arka arkaya dizilen güneş paneli sıraları birbirine çok yakın yerleştirilirse hangi sorun ortaya çıkar?', options:['Öndeki sıra arkadaki sıraya gölge düşürür (öz-gölgeleme)','Paneller daha fazla ısınır','Rüzgâr tamamen kesilir','Yıllık üretim artar'], correctIndex:0, explanation:'Özellikle kışın gölgeler uzadığı için sıralar arası mesafe yetersizse öndeki paneller arkadakileri gölgeleyerek verimi düşürür.' },
+      { id:'q26', category:'Güneş Enerjisi', timeLimit:20, text:'Güneş enerjili su ısıtıcıları (solar water heater) güneş ışığını doğrudan hangi enerjiye dönüştürür?', options:['Isı (termal) enerjisine','Ses enerjisine','Nükleer enerjiye','Manyetik enerjiye'], correctIndex:0, explanation:'Güneş su ısıtıcı kollektörleri güneş ışınımını doğrudan soğurarak suyu ısıtan termal enerjiye çevirir.' },
+      { id:'q27', category:'Güneş Enerjisi', timeLimit:20, text:'Bir ışık sensörünün (sensor) ölçüm birimi olan "kWh/m²" neyi ifade eder?', options:['Birim alana (1 metrekareye) düşen güneş ışınımı enerjisini','Panelin ağırlığını','Rüzgârın hızını','Binanın kat sayısını'], correctIndex:0, explanation:'kWh/m², 1 metrekarelik yüzeye belirli sürede düşen toplam güneş ışınımı enerjisini gösterir.' },
+      { id:'q28', category:'Güneş Enerjisi', timeLimit:20, text:'Rüzgâr türbinlerinin kanat uzunluğu ve yüksekliği neden önemlidir?', options:['Sadece görünüm için','Daha yüksekte rüzgâr daha güçlüdür ve geniş süpürme alanı daha fazla enerji yakalar','Güneş ışığını engellemek için','Sıcaklığı artırmak için'], correctIndex:1, explanation:'Yerden yükseldikçe sürtünme azaldığı için rüzgâr hızlanır; uzun kanatlar ise daha büyük alandan rüzgâr enerjisi toplar.' },
+
+      // === BİLİMSEL SÜREÇ BECERİLERİ (14 SORU) ===
       { id:'q11', category:'Bilimsel Süreç', timeLimit:20, text:'"Güneş panelinin eğim açısı günlük elektrik üretimini nasıl etkiler?" deneyinde BAĞIMSIZ DEĞİŞKEN hangisidir?', options:['Günlük elektrik üretimi (kWh)','Panelin eğim açısı','Deneyin yapıldığı şehir','Panelin markası'], correctIndex:1, explanation:'Bağımsız değişken, araştırmacının (öğrencinin) bilerek değiştirdiği faktördür — bu deneyde panelin eğim açısıdır.' },
       { id:'q12', category:'Bilimsel Süreç', timeLimit:20, text:'"Panel eğim açısının günlük elektrik üretimine etkisi" deneyinde BAĞIMLI DEĞİŞKEN hangisidir?', options:['Panelin eğim açısı','Günlük elektrik üretimi (kWh)','Günün tarihi','Ağaçların boyu'], correctIndex:1, explanation:'Bağımlı değişken, bağımsız değişkene bağlı olarak değişen ve deneyde ölçtüğümüz sonuçtur (günlük kWh üretimi).' },
       { id:'q13', category:'Bilimsel Süreç', timeLimit:20, text:'Eğim açısı deneyinin bilimsel ve adil (kontrollü) olması için aşağıdakilerden hangisi tüm denemelerde SABİT TUTULMALIDIR?', options:['Panelin eğim açısı','Şehir/konum, tarih, panel sayısı ve panel modeli','Elde edilen kWh sonucu','Öğrencinin tahmini'], correctIndex:1, explanation:'Kontrollü deneyde aynı anda yalnızca tek bir bağımsız değişken değiştirilir; konum, tarih ve panel modeli gibi diğer tüm koşullar sabit tutulur.' },
       { id:'q14', category:'Bilimsel Süreç', timeLimit:25, text:'Aşağıdakilerden hangisi bilimsel olarak test edilebilir, iyi bir HİPOTEZ örneğidir?', options:['Güneş panelleri çok güzeldir.','Eğim açısı nedir?','Eğer panel eğim açısını 0°’den 35°’ye çıkarırsam yıllık üretim artar; çünkü ışınlar daha dik gelir.','Elektrik üretimi önemlidir.'], correctIndex:2, explanation:'İyi bir hipotez bağımsız ve bağımlı değişken arasındaki ilişkiyi, test edilebilir bir tahmini ve bilimsel gerekçesini ("çünkü...") içerir.' },
       { id:'q15', category:'Bilimsel Süreç', timeLimit:20, text:'Simülasyon sonucunda elde ettiğin veriler başlangıçta kurduğun hipotezle uyuşmazsa bilimsel olarak ne yapmalısın?', options:['Verileri hipoteze uydurmak için değiştirmelisin','Deneyi silip bırakmalısın','Verileri olduğu gibi raporlayıp hipotezin neden desteklenmediğini kanıtlarla açıklamalısın','Hipotezi gizlemelisin'], correctIndex:2, explanation:'Bilimsel dürüstlükte veriler asla değiştirilmez; hipotezin desteklenmemesi de değerli bir bilimsel bulgudur ve verilerle açıklanır.' },
-      { id:'q16', category:'Bilimsel Süreç', timeLimit:20, text:'Aladdin’de 3 farklı eğim açısındaki paneli yan yana test ederken her panelin bireysel kWh değerini görmek için grafik altında hangi bölüme bakılır?', options:['Ayrıntılı Dağılım','Giriş Ekranı','Öğretmen Ayarları','Pusula'], correctIndex:0, explanation:'Grafik penceresinde bireysel çıktılar açıkken altta çıkan "Ayrıntılı Dağılım" her panelin kWh üretimini tek tek gösterir ve tabloya aktarılabilir.' }
+      { id:'q16', category:'Bilimsel Süreç', timeLimit:20, text:'Aladdin’de 3 farklı eğim açısındaki paneli yan yana test ederken her panelin bireysel kWh değerini görmek için grafik altında hangi bölüme bakılır?', options:['Ayrıntılı Dağılım','Giriş Ekranı','Öğretmen Ayarları','Pusula'], correctIndex:0, explanation:'Grafik penceresinde bireysel çıktılar açıkken altta çıkan "Ayrıntılı Dağılım" her panelin kWh üretimini tek tek gösterir ve tabloya aktarılabilir.' },
+      { id:'q29', category:'Bilimsel Süreç', timeLimit:20, text:'Bir deneyde aynı anda hem panel eğim açısını hem de şehri değiştirirsen neden güvenilir bir sonuca ulaşamazsın?', options:['Hangi değişikliğin üretime etki ettiğini ayırt edemezsin','Bilgisayar çalışmayı durdurur','Grafikler çizilmez','Sadece yazın deney yapılabilir'], correctIndex:0, explanation:'İki bağımsız değişken aynı anda değiştirilirse sonuçtaki farkın eğim açısından mı yoksa şehirden mi kaynaklandığı bilinemez.' },
+      { id:'q30', category:'Bilimsel Süreç', timeLimit:20, text:'Aşağıdakilerden hangisi ölçülebilir ve deneyle test edilebilir iyi bir ARAŞTIRMA SORUSU örneğidir?', options:['Güneş enerjisi neden güzeldir?','Ankara’da güneş panelinin yönü (güney, doğu, batı) yıllık elektrik üretimini nasıl etkiler?','Güneş ne renktir?','Elektrik faturası pahalı mıdır?'], correctIndex:1, explanation:'İyi bir araştırma sorusu açıkça değiştirilecek faktörü (yön), ölçülecek sonucu (yıllık üretim) ve kapsamı (Ankara) belirtir.' },
+      { id:'q31', category:'Bilimsel Süreç', timeLimit:20, text:'"21 Aralık’ta 45° eğimli panel 5.2 kWh üretti" ifadesi bilimsel süreçte hangisine örnektir?', options:['Gözlem / Ölçüm verisi','Rastgele tahmin','Kişisel beğeni','Problem cümlesi'], correctIndex:0, explanation:'Doğrudan simülasyon veya ölçümle elde edilen sayısal kayıt bir gözlem / bulgu verisidir.' },
+      { id:'q32', category:'Bilimsel Süreç', timeLimit:20, text:'Veri tablosu hazırlarken sütun başlıklarına birim yazmak (ör. "Eğim (°)", "Üretim (kWh)") neden önemlidir?', options:['Tabloyu uzatmak için','Sayıların hangi büyüklüğü ifade ettiğinin herkes tarafından doğru anlaşılması için','Sadece renk katmak için','Gerekli değildir'], correctIndex:1, explanation:'Birimler yazılmazsa bir sayının derece mi, Watt mı yoksa kWh mi olduğu anlaşılamaz; bilimsel raporlamada birimler zorunludur.' },
+      { id:'q33', category:'Bilimsel Süreç', timeLimit:20, text:'Deney sonuçlarını yalnızca tek bir gün (ör. 21 Haziran) yerine tüm yıl (Yıllık Analiz) boyunca incelemek hangi avantajı sağlar?', options:['Mevsimsel değişimlerin tamamını görerek daha genel ve doğru bir karar vermeyi sağlar','Daha az veri üretir','Güneş açısını sabitler','Gölgeyi yok eder'], correctIndex:0, explanation:'Yazın en iyi olan eğim açısı kışın verimsiz olabilir; yıllık analiz tüm mevsimlerin toplam performansını gösterir.' },
+      { id:'q34', category:'Bilimsel Süreç', timeLimit:20, text:'Bilimsel bir raporun "Sonuç" bölümünde aşağıdakilerden hangisi mutlaka yer almalıdır?', options:['Sadece öğrencinin adı','Bulgulara dayalı kanıtlar ve hipotezin desteklenip desteklenmediğinin açıklaması','Rastgele internet bilgileri','Yalnızca sahne resmi'], correctIndex:1, explanation:'Sonuç bölümü toplanan sayısal verileri kanıt göstererek araştırma sorusunu yanıtlar ve hipotezi değerlendirir.' },
+      { id:'q35', category:'Bilimsel Süreç', timeLimit:20, text:'Bir deneyde 5 farklı eğim açısı (0°, 15°, 30°, 45°, 60°) test etmek, sadece 2 açı test etmeye göre neden daha değerlidir?', options:['Aradaki eğilimi ve en yüksek (optimum) noktayı daha doğru görmeyi sağlar','Zaman kaybıdır','Aynı sonucu verir','Hipotez kurmayı gereksiz kılar'], correctIndex:0, explanation:'Yalnızca iki nokta doğrusal görünse de, çoklu ölçüm verimin önce artıp sonra düştüğü en uygun (optimum) açıyı ortaya çıkarır.' },
+      { id:'q36', category:'Bilimsel Süreç', timeLimit:20, text:'Bir tablodaki panel verilerini "Günlük PV (kWh)" sütununa göre büyükten küçüğe sıralamak öğrenciye en çok ne kazandırır?', options:['En verimli ve en verimsiz tasarımı tek bakışta karşılaştırmayı kolaylaştırır','Panelin yerini 3B sahnede değiştirir','Yeni panel ekler','Deneyin tarihini değiştirir'], correctIndex:0, explanation:'Verileri sıralamak desenleri, en yüksek verimi sağlayan koşulu ve uç değerleri hızla fark etmeyi sağlar.' }
     ];
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Shuffle options of a question while preserving correctIndex accurately
+    function shuffleQuestionOptions(q) {
+      const pairs = (q.options || []).map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      const sh = shuffleArr(pairs);
+      return {
+        ...q,
+        options: sh.map(p => p.text),
+        correctIndex: Math.max(0, sh.findIndex(p => p.isCorrect))
+      };
+    }
+
+    // Deterministic per-student option permutation for Live Classroom anti-cheating
+    function getStudentPerm(pin, playerId, qIdx) {
+      const seedStr = `${pin}|${playerId}|${qIdx}`;
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const arr = [0, 1, 2, 3];
+      for (let i = 3; i > 0; i--) {
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        const j = Math.abs(h) % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Generate fresh unmemorizable parametric questions every game!
+    function generateDynamicQuestions(cat) {
+      const dyn = [];
+      const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const makeUniqueOpts = (correctStr, candidates) => {
+        const set = [correctStr];
+        for (const c of candidates) {
+          if (set.length >= 4) break;
+          if (!set.includes(c)) set.push(c);
+        }
+        while (set.length < 4) set.push(`${set.length * 7} kWh`);
+        return set;
+      };
+
+      if (cat === 'ALL' || cat === 'Güneş Enerjisi') {
+        // 1. Dynamic kW * hours = kWh
+        const kw = rand([2, 3, 4, 5, 6, 8]);
+        const hrs = rand([3, 4, 5, 6, 7]);
+        const ans1 = kw * hrs;
+        dyn.push({
+          id: `dyn-kwh-${kw}-${hrs}`,
+          category: 'Güneş Enerjisi',
+          timeLimit: 25,
+          text: `Gücü ${kw} kW olan bir güneş paneli sistemi tam güçte ${hrs} saat çalıştığında toplam kaç kWh elektrik enerjisi üretir?`,
+          options: makeUniqueOpts(`${ans1} kWh`, [`${kw + hrs} kWh`, `${ans1 * 2} kWh`, `${Math.max(1, ans1 - kw)} kWh`, `${ans1 + hrs} kWh`]),
+          correctIndex: 0,
+          explanation: `Toplam Enerji (kWh) = Güç (kW) × Süre (saat) = ${kw} × ${hrs} = ${ans1} kWh.`
+        });
+
+        // 2. Dynamic city latitude -> optimal fixed tilt
+        const city = rand([
+          { name:'Antalya', lat:37, opt:'35°', wrong:['0°','85°','10°'] },
+          { name:'İzmir', lat:38, opt:'35°', wrong:['5°','80°','90°'] },
+          { name:'Ankara', lat:40, opt:'36°', wrong:['0°','85°','10°'] },
+          { name:'İstanbul', lat:41, opt:'38°', wrong:['5°','85°','0°'] },
+          { name:'Sinop', lat:42, opt:'39°', wrong:['0°','88°','10°'] },
+          { name:'Erzurum', lat:40, opt:'37°', wrong:['0°','82°','12°'] }
+        ]);
+        dyn.push({
+          id: `dyn-lat-${city.name}`,
+          category: 'Güneş Enerjisi',
+          timeLimit: 20,
+          text: `Enlemi ${city.lat}° Kuzey olan ${city.name} ilinde yıl boyu en yüksek toplam üretim için sabit güney yönlü bir panelin eğim açısı hangisine en yakın olmalıdır?`,
+          options: [city.opt, ...city.wrong],
+          correctIndex: 0,
+          explanation: `Yıllık en verimli sabit eğim açısı bulunulan enleme (${city.lat}°) yakındır; bu nedenle ${city.opt} en uygun seçimdir.`
+        });
+
+        // 3. Dynamic multi-panel daily total
+        const nPan = rand([4, 5, 6, 8, 10]);
+        const perPan = rand([1.5, 2, 2.5, 3, 3.5]);
+        const tot = Number((nPan * perPan).toFixed(1));
+        const fmt = (v) => String(v).replace('.', ',');
+        dyn.push({
+          id: `dyn-pan-${nPan}-${perPan}`,
+          category: 'Güneş Enerjisi',
+          timeLimit: 25,
+          text: `Özdeş ${nPan} güneş panelinin her biri gölgesiz bir günde ${fmt(perPan)} kWh enerji üretmektedir. Bu ${nPan} panelin toplam günlük üretimi kaç kWh olur?`,
+          options: makeUniqueOpts(`${fmt(tot)} kWh`, [`${fmt(Number((nPan + perPan).toFixed(1)))} kWh`, `${fmt(Number((tot / 2).toFixed(1)))} kWh`, `${fmt(Number((tot + perPan).toFixed(1)))} kWh`]),
+          correctIndex: 0,
+          explanation: `${nPan} özdeş panel × ${fmt(perPan)} kWh = ${fmt(tot)} kWh toplam günlük enerji üretir.`
+        });
+
+        // 4. Dynamic 10-day yield difference between two panels
+        const lowV = rand([3.2, 4.1, 4.5, 5.2]);
+        const diff = rand([1.2, 1.5, 1.8, 2.1, 2.4]);
+        const highV = Number((lowV + diff).toFixed(1));
+        const diff10 = Number((diff * 10).toFixed(1));
+        dyn.push({
+          id: `dyn-diff-${lowV}-${diff}`,
+          category: 'Güneş Enerjisi',
+          timeLimit: 25,
+          text: `Bir simülasyonda Panel A günde ${fmt(lowV)} kWh, Panel B günde ${fmt(highV)} kWh üretmiştir. 10 gün sonunda Panel B, Panel A'dan kaç kWh daha fazla üretir?`,
+          options: makeUniqueOpts(`${fmt(diff10)} kWh`, [`${fmt(diff)} kWh`, `${fmt(Number((highV * 10).toFixed(1)))} kWh`, `${fmt(Number((diff10 + 10).toFixed(1)))} kWh`]),
+          correctIndex: 0,
+          explanation: `Günlük fark ${fmt(highV)} − ${fmt(lowV)} = ${fmt(diff)} kWh'tir. 10 günde ${fmt(diff)} × 10 = ${fmt(diff10)} kWh fark oluşur.`
+        });
+      }
+
+      if (cat === 'ALL' || cat === 'Bilimsel Süreç') {
+        // 5. Dynamic Variable Identification (6 scenarios × 3 variable types = 18 variations!)
+        const scen = rand([
+          { q:'Ağacın güneş paneline uzaklığı günlük elektrik üretimini nasıl etkiler?', ind:'Ağacın panele olan uzaklığı', dep:'Günlük elektrik üretimi (kWh)', ctrl:'Şehir, tarih, panel eğim açısı ve panel modeli' },
+          { q:'Çatı renginin (albedo) değişmesi binanın yazlık soğutma enerjisini nasıl etkiler?', ind:'Çatı rengi (albedo değeri)', dep:'Yazlık soğutma enerjisi tüketimi (kWh)', ctrl:'Bina boyutları, yalıtım, konum ve pencere alanı' },
+          { q:'Güney cephedeki pencere alanı artarsa binanın kışlık ısıtma ihtiyacı nasıl değişir?', ind:'Güney cephedeki pencere alanı', dep:'Kışlık ısıtma enerjisi (kWh)', ctrl:'Şehir, duvar yalıtımı ve bina hacmi' },
+          { q:'Güneş panelinin pusula yönü (azimut) yıllık elektrik üretimini nasıl etkiler?', ind:'Panelin yönü (azimut açısı)', dep:'Yıllık elektrik üretimi (kWh)', ctrl:'Konum, panel eğim açısı ve panel sayısı' },
+          { q:'Bina duvar yalıtım kalınlığı yıllık toplam enerji tüketimini nasıl etkiler?', ind:'Duvar yalıtım kalınlığı', dep:'Yıllık toplam enerji tüketimi (kWh)', ctrl:'Bina şekli, şehir/iklim ve pencere sayısı' },
+          { q:'Güneş takip sistemi (tracker) kullanmak günlük PV üretimini nasıl değiştirir?', ind:'Güneş takip sistemi türü (sabit / tek eksen / çift eksen)', dep:'Günlük PV elektrik üretimi (kWh)', ctrl:'Konum, tarih, panel modeli ve alanı' }
+        ]);
+        const askType = rand(['ind', 'dep', 'ctrl']);
+        const typeLabel = askType === 'ind' ? 'BAĞIMSIZ DEĞİŞKEN' : askType === 'dep' ? 'BAĞIMLI DEĞİŞKEN' : 'KONTROL (SABİT) DEĞİŞKENİ';
+        const correctTxt = scen[askType];
+        const otherOpts = [scen.ind, scen.dep, scen.ctrl, 'Öğrencinin tahmini'].filter(x => x !== correctTxt);
+        dyn.push({
+          id: `dyn-var-${askType}-${Math.random().toString(36).slice(2,5)}`,
+          category: 'Bilimsel Süreç',
+          timeLimit: 25,
+          text: `"${scen.q}" deneyinde ${typeLabel} hangisidir?`,
+          options: [correctTxt, ...otherOpts.slice(0, 3)],
+          correctIndex: 0,
+          explanation: askType === 'ind'
+            ? `Bağımsız değişken deneyde bilerek değiştirdiğimiz faktördür: ${correctTxt}.`
+            : askType === 'dep'
+              ? `Bağımlı değişken deneyde ölçtüğümüz sonuçtur: ${correctTxt}.`
+              : `Kontrol değişkeni adil karşılaştırma için sabit tutulan koşullardır: ${correctTxt}.`
+        });
+
+        // 6. Dynamic Mini-Table Optimum Angle Analysis
+        const vLow = rand([4.1, 4.4, 4.8]);
+        const vPeak = Number((vLow + rand([1.4, 1.8, 2.2])).toFixed(1));
+        const vHigh = Number((vLow - rand([0.5, 0.8])).toFixed(1));
+        const fmt = (v) => String(v).replace('.', ',');
+        dyn.push({
+          id: `dyn-tbl-${vLow}-${vPeak}`,
+          category: 'Bilimsel Süreç',
+          timeLimit: 25,
+          text: `Bir deney tablosunda 10° eğimde ${fmt(vLow)} kWh, 35° eğimde ${fmt(vPeak)} kWh, 75° eğimde ${fmt(vHigh)} kWh ölçülmüştür. Bu verilere göre en doğru bilimsel sonuç hangisidir?`,
+          options: [
+            `Test edilen açılar içinde en yüksek üretim 35° eğimde (${fmt(vPeak)} kWh) elde edilmiştir.`,
+            'Eğim açısı arttıkça elektrik üretimi her zaman sürekli artar.',
+            'En verimli açı 75° olarak bulunmuştur.',
+            'Eğim açısının elektrik üretimine hiçbir etkisi yoktur.'
+          ],
+          correctIndex: 0,
+          explanation: `Veriler üretimin 10°'den 35°'ye çıktığını (${fmt(vPeak)} kWh), ancak 75°'de tekrar düştüğünü (${fmt(vHigh)} kWh) göstermektedir.`
+        });
+      }
+      return dyn;
+    }
 
     // API URL: same-origin on Vercel/HTTPS, fallback to Vercel production API when opened from local lab server
     const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /^192\.168\.|^10\.|^172\./.test(location.hostname))
@@ -982,6 +1180,19 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
+        // Migrate any teacher-added custom questions from v1 while upgrading default pool to 36!
+        const oldRaw = localStorage.getItem(STORAGE_Q_OLD);
+        if (oldRaw) {
+          const oldArr = JSON.parse(oldRaw);
+          if (Array.isArray(oldArr)) {
+            const customOnes = oldArr.filter(q => q && q.id && !/^q([1-9]|1[0-6])$/.test(q.id));
+            if (customOnes.length > 0) {
+              const merged = [...customOnes, ...JSON.parse(JSON.stringify(DEFAULT_QUESTIONS))];
+              localStorage.setItem(STORAGE_Q_KEY, JSON.stringify(merged));
+              return merged;
+            }
+          }
+        }
       } catch {}
       return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
     }
@@ -1028,14 +1239,47 @@
       $('q-total-badge').textContent = String(questions.length);
     }
 
-    function pickQuestionSet(cat, countVal) {
-      let pool = cat === 'ALL' ? [...questions] : questions.filter(q => (q.category || 'Genel') === cat);
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+    function loadSeenIds() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_SEEN_KEY) || '[]'); } catch { return []; }
+    }
+    function markSeenIds(ids) {
+      const prev = loadSeenIds();
+      const merged = Array.from(new Set([...prev, ...ids])).slice(-80);
+      try { localStorage.setItem(STORAGE_SEEN_KEY, JSON.stringify(merged)); } catch {}
+    }
+
+    function pickQuestionSet(cat, countVal, forSolo = false) {
+      const basePool = cat === 'ALL' ? [...questions] : questions.filter(q => (q.category || 'Genel') === cat);
+      const dynPool = (cat === 'ALL' || cat === 'Güneş Enerjisi' || cat === 'Bilimsel Süreç') ? generateDynamicQuestions(cat) : [];
+      const targetN = countVal === 'all' ? (basePool.length + dynPool.length) : (Number(countVal) || 10);
+
+      let chosen = [];
+      if (forSolo) {
+        // Prioritize unseen static questions first so students don't repeat the same questions!
+        const seen = new Set(loadSeenIds());
+        let unseen = shuffleArr(basePool.filter(q => !seen.has(q.id)));
+        let seenOnes = shuffleArr(basePool.filter(q => seen.has(q.id)));
+        if (unseen.length === 0) {
+          try { localStorage.removeItem(STORAGE_SEEN_KEY); } catch {}
+          unseen = shuffleArr(basePool);
+          seenOnes = [];
+        }
+        // Mix in dynamic parametric questions (e.g., 2-3 per 10 questions)
+        const dynCount = countVal === 'all' ? dynPool.length : Math.min(dynPool.length, Math.max(1, Math.round(targetN * 0.3)));
+        const pickedDyn = shuffleArr(dynPool).slice(0, dynCount);
+        const needStatic = Math.max(0, targetN - pickedDyn.length);
+        const pickedStatic = [...unseen, ...seenOnes].slice(0, needStatic);
+        markSeenIds(pickedStatic.map(q => q.id));
+        chosen = shuffleArr([...pickedStatic, ...pickedDyn]);
+      } else {
+        const dynCount = countVal === 'all' ? dynPool.length : Math.min(dynPool.length, Math.max(1, Math.round(targetN * 0.25)));
+        const pickedDyn = shuffleArr(dynPool).slice(0, dynCount);
+        const pickedStatic = shuffleArr(basePool).slice(0, Math.max(0, targetN - pickedDyn.length));
+        chosen = shuffleArr([...pickedStatic, ...pickedDyn]);
       }
-      if (countVal !== 'all') pool = pool.slice(0, Number(countVal) || 10);
-      return pool;
+
+      // Shuffle all 4 options & colors on EVERY question so answer color/position can never be memorized!
+      return chosen.map(shuffleQuestionOptions);
     }
 
     // ==================== NAVIGATION ====================
@@ -1058,7 +1302,7 @@
       const name = ($('solo-name').value || '').trim() || 'Öğrenci';
       const cat = $('solo-cat').value;
       const countVal = $('solo-count').value;
-      const set = pickQuestionSet(cat, countVal);
+      const set = pickQuestionSet(cat, countVal, true);
       if (!set.length) return alert('Bu kategoride soru bulunamadı.');
 
       solo = { name, catLabel: cat === 'ALL' ? 'Tüm Konular' : cat, questions: set, index: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: false, history: [], startTime: 0 };
@@ -1233,13 +1477,14 @@
     async function createLiveRoom() {
       const errEl = $('host-err');
       errEl.classList.add('hidden');
-      const set = pickQuestionSet($('host-cat').value, $('host-count').value);
+      const set = pickQuestionSet($('host-cat').value, $('host-count').value, false);
       if (!set.length) { errEl.textContent = 'Bu kategoride soru yok.'; errEl.classList.remove('hidden'); return; }
       const title = ($('host-title').value || '').trim() || 'Aladdin Bilgi Yarışması';
+      const shufflePerStudent = Boolean($('host-shuffle-stu') && $('host-shuffle-stu').checked);
 
       $('btn-create-live').disabled = true;
       try {
-        const res = await apiPost({ action: 'create', title, questions: set });
+        const res = await apiPost({ action: 'create', title, questions: set, shufflePerStudent });
         stopAllTimers();
         host = { pin: res.pin, hostToken: res.hostToken, state: res.state, autoRevealedIdx: -1, confettiDone: false };
         const joinUrl = `${location.origin.includes('vercel.app') ? location.origin : 'https://aladdin-turkce.vercel.app'}/yarisma`;
@@ -1438,15 +1683,17 @@
           stu.lastQIdx = st.currentIndex;
           stu.lastStatus = 'question';
           stu.pickedChoice = already ? st.me.currentAnswer.choice : -1;
+          stu.curPerm = st.shufflePerStudent ? getStudentPerm(stu.pin, stu.playerId, st.currentIndex) : [0, 1, 2, 3];
           $('stu-q-progress').textContent = `Soru ${st.currentIndex + 1} / ${st.totalQuestions}`;
           $('stu-q-text').textContent = q.text;
           const optsEl = $('stu-options');
           optsEl.innerHTML = '';
-          q.options.forEach((opt, i) => {
+          stu.curPerm.forEach((origIdx, visIdx) => {
             const b = document.createElement('button');
-            b.className = `opt-btn opt-${i}`;
-            b.innerHTML = `<span class="opt-shape">${SHAPES[i]}</span><span>${esc(opt)}</span><span class="opt-badge"></span>`;
-            b.onclick = () => submitStudentAnswer(st.currentIndex, i);
+            b.className = `opt-btn opt-${visIdx}`;
+            b.dataset.orig = String(origIdx);
+            b.innerHTML = `<span class="opt-shape">${SHAPES[visIdx]}</span><span>${esc(q.options[origIdx])}</span><span class="opt-badge"></span>`;
+            b.onclick = () => submitStudentAnswer(st.currentIndex, origIdx);
             optsEl.appendChild(b);
           });
         }
@@ -1454,9 +1701,9 @@
         $('stu-waiting-reveal').classList.toggle('hidden', !answeredNow);
         if (answeredNow) {
           const picked = already ? st.me.currentAnswer.choice : stu.pickedChoice;
-          $('stu-options').querySelectorAll('button').forEach((b, i) => {
+          $('stu-options').querySelectorAll('button').forEach((b) => {
             b.disabled = true;
-            if (i === picked) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
+            if (Number(b.dataset.orig) === picked) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
             else b.classList.add('dimmed');
           });
         }
@@ -1498,9 +1745,9 @@
       if (!stu || stu.pickedChoice >= 0) return;
       stu.pickedChoice = choice;
       $('stu-waiting-reveal').classList.remove('hidden');
-      $('stu-options').querySelectorAll('button').forEach((b, i) => {
+      $('stu-options').querySelectorAll('button').forEach((b) => {
         b.disabled = true;
-        if (i === choice) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
+        if (Number(b.dataset.orig) === choice) { b.style.outline = '4px solid #fff'; b.querySelector('.opt-badge').textContent = '✓'; }
         else b.classList.add('dimmed');
       });
       try {
@@ -1679,11 +1926,11 @@
     $('btn-ed-save').onclick = saveEdForm;
     $('btn-ed-cancel').onclick = clearEdForm;
     $('btn-ed-reset').onclick = () => {
-      if (!confirm('Tüm özel sorular silinip 16 varsayılan soruya dönülsün mü?')) return;
+      if (!confirm('Tüm özel sorular silinip 36 varsayılan soruya dönülsün mü?')) return;
       questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
       saveQuestions();
       clearEdForm();
-      showEdMsg('Varsayılan 16 soru geri yüklendi.');
+      showEdMsg('Varsayılan 36 soru geri yüklendi.');
     };
     $('btn-ed-export').onclick = () => {
       const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json;charset=utf-8' });
