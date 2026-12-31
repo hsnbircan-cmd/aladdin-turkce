@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aladdin Bilgi Yarışması — Kahoot Tarzı</title>
+  <title>Aladdin Bilgi Yarışması</title>
   <link rel="icon" href="./favicon.ico" />
   <style>
     :root {
@@ -447,7 +447,7 @@
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" id="btn-sound" title="Sesi Aç / Kapat">🔊 Ses Açık</button>
       <button class="btn btn-ghost btn-sm" id="btn-nav-home">🏠 Ana Menü</button>
-      <button class="btn btn-ghost btn-sm" id="btn-nav-wordwall" style="background:rgba(14,165,233,0.45);">🎮 Wordwall Etkinlikleri</button>
+      <button class="btn btn-ghost btn-sm" id="btn-nav-activities" style="background:rgba(14,165,233,0.45);">🎮 Etkileşimli Etkinlikler</button>
       <button class="btn btn-ghost btn-sm" id="btn-nav-editor">🔒 Soru Yönetimi</button>
       <button class="btn btn-ghost btn-sm" id="btn-back-aladdin">← Aladdin'e Dön</button>
     </div>
@@ -458,7 +458,7 @@
     <section id="view-home">
       <div class="hero">
         <h1>🏆 Güneş Enerjisi &amp; Bilimsel Süreç Bilgi Yarışması</h1>
-        <p>Kahoot tarzı süre, hız bonusu ve seri puanıyla bireysel yarış ya da tüm sınıfla canlı oyna!</p>
+        <p>Süre, hız bonusu ve seri puanıyla bireysel yarış ya da tüm sınıfla canlı oyna!</p>
       </div>
 
       <div class="mode-grid">
@@ -542,10 +542,10 @@
       <div class="card" style="padding:16px 20px; margin-bottom:14px; background:linear-gradient(135deg,#0f766e,#0284c7); color:#fff;">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <strong style="font-size:17px;">🎮 Wordwall Tarzı Etkileşimli Etkinlikler</strong>
-            <div style="font-size:13px; opacity:0.92; margin-top:2px;">🔗 Eşleştirme · 📦 Grup Sıralama · ✏️ Boşluk Doldurma · ✅ Doğru/Yanlış · 🎡 Rastgele Çark</div>
+            <strong style="font-size:17px;">🎮 Etkileşimli Bilim Etkinlikleri</strong>
+            <div style="font-size:13px; opacity:0.92; margin-top:2px;">🔗 Kavram Eşleştirme · 📦 Grup Sıralama · ✏️ Boşluk Doldurma · ✅ Doğru/Yanlış · 🎡 Soru Çarkı</div>
           </div>
-          <button class="btn btn-light" id="btn-open-wordwall">▶ Etkinlikleri Aç</button>
+          <button class="btn btn-light" id="btn-open-activities">▶ Etkinlikleri Aç</button>
         </div>
       </div>
 
@@ -1889,10 +1889,10 @@
     }
 
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch {} }
-    const goWordwall = () => { stopAllTimers(); location.href = (location.hostname.includes('vercel.app') ? '/etkinlikler' : './etkinlikler.html') + location.search; };
+    const goActivities = () => { stopAllTimers(); location.href = (location.hostname.includes('vercel.app') ? '/etkinlikler' : './etkinlikler.html') + location.search; };
     $('btn-nav-home').onclick = () => { stopAllTimers(); host = null; stu = null; showView('view-home'); };
-    $('btn-nav-wordwall').onclick = goWordwall;
-    $('btn-open-wordwall').onclick = goWordwall;
+    $('btn-nav-activities').onclick = goActivities;
+    $('btn-open-activities').onclick = goActivities;
     $('btn-nav-editor').onclick = openEditorGuarded;
     $('btn-open-editor-2').onclick = openEditorGuarded;
     $('btn-tauth-ok').onclick = submitTeacherCode;

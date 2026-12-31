@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aladdin Wordwall Etkinlikleri — Etkileşimli Oyunlar</title>
+  <title>Aladdin Etkileşimli Etkinlikler</title>
   <link rel="icon" href="./favicon.ico" />
   <style>
     :root {
@@ -241,12 +241,12 @@
   <header class="topbar">
     <div class="brand">
       <img src="./aladdin-logo.png" alt="Aladdin" onerror="this.style.display='none'" />
-      <span>Aladdin Wordwall Etkinlikleri</span>
+      <span>Aladdin Etkileşimli Etkinlikler</span>
     </div>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm" id="btn-sound">🔊 Ses Açık</button>
       <button class="btn btn-ghost btn-sm" id="btn-home">🏠 Etkinlikler</button>
-      <button class="btn btn-ghost btn-sm" id="btn-to-kahoot">🏆 Kahoot Yarışması</button>
+      <button class="btn btn-ghost btn-sm" id="btn-to-quiz">🏆 Bilgi Yarışması</button>
       <button class="btn btn-ghost btn-sm" id="btn-back-aladdin">← Aladdin'e Dön</button>
     </div>
   </header>
@@ -255,14 +255,14 @@
     <!-- ==================== HOME ==================== -->
     <section id="view-home">
       <div class="hero">
-        <h1>🎮 Wordwall Tarzı Etkileşimli Bilim Etkinlikleri</h1>
+        <h1>🎮 Etkileşimli Bilim Etkinlikleri</h1>
         <p>Sürükle-bırak veya dokunarak oyna — her oyunda sorular ve kartlar otomatik karışır!</p>
       </div>
       <div class="act-grid">
         <div class="act-card c-match" data-open="match">
           <div class="act-icon">🔗</div>
           <span class="act-tag">3 Farklı Set</span>
-          <h2>Eşleştirme</h2>
+          <h2>Kavram Eşleştirme</h2>
           <p>Güneş enerjisi, bilimsel süreç ve Aladdin kavramlarını doğru tanımlarıyla eşleştir.</p>
           <button class="btn btn-primary btn-sm">▶ Başla</button>
         </div>
@@ -290,7 +290,7 @@
         <div class="act-card c-wheel" data-open="wheel">
           <div class="act-icon">🎡</div>
           <span class="act-tag">Akıllı Tahta Favorisi</span>
-          <h2>Rastgele Çark</h2>
+          <h2>Soru Çarkı</h2>
           <p>Sınıfta çarkı çevir, gelen kavramı veya soruyu yanıtla, dilimi çıkar ya da kendi listeni ekle!</p>
           <button class="btn btn-purple btn-sm">▶ Başla</button>
         </div>
@@ -301,7 +301,7 @@
     <section id="view-match" class="card hidden">
       <div class="hud-bar">
         <div>
-          <h2 style="font-size:20px; font-weight:900;">🔗 Eşleştirme (Match Up)</h2>
+          <h2 style="font-size:20px; font-weight:900;">🔗 Kavram Eşleştirme</h2>
           <div style="font-size:12.5px; color:var(--muted);">Soldaki kavrama tıklayıp (veya sürükleyip) sağdaki uygun kutuya bırakın.</div>
         </div>
         <div class="row">
@@ -328,7 +328,7 @@
     <section id="view-sort" class="card hidden">
       <div class="hud-bar">
         <div>
-          <h2 style="font-size:20px; font-weight:900;">📦 Grup Sıralama (Group Sort)</h2>
+          <h2 style="font-size:20px; font-weight:900;">📦 Grup Sıralama</h2>
           <div style="font-size:12.5px; color:var(--muted);" id="sort-hint">Kartları sürükleyerek veya tıklayıp ardından hedef kutuya tıklayarak ayırın.</div>
         </div>
         <div class="row">
@@ -347,7 +347,7 @@
     <section id="view-fill" class="card hidden">
       <div class="hud-bar">
         <div>
-          <h2 style="font-size:20px; font-weight:900;">✏️ Boşluk Doldurma (Missing Word)</h2>
+          <h2 style="font-size:20px; font-weight:900;">✏️ Boşluk Doldurma</h2>
           <div style="font-size:12.5px; color:var(--muted);">Kelime bankasından bir kelime seçip (veya sürükleyip) cümledeki boşluğa tıklayın.</div>
         </div>
         <div class="row">
@@ -392,7 +392,7 @@
     <section id="view-wheel" class="card hidden">
       <div class="hud-bar">
         <div>
-          <h2 style="font-size:20px; font-weight:900;">🎡 Rastgele Çark (Random Wheel)</h2>
+          <h2 style="font-size:20px; font-weight:900;">🎡 Soru Çarkı</h2>
           <div style="font-size:12.5px; color:var(--muted);">Akıllı tahtada çarkı çevirin, gelen soruyu veya kavramı sınıfla tartışın!</div>
         </div>
         <div class="row">
@@ -1139,7 +1139,7 @@
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch {} }
     $('btn-sound').onclick = () => { soundOn = !soundOn; $('btn-sound').textContent = soundOn ? '🔊 Ses Açık' : '🔇 Ses Kapalı'; };
     $('btn-home').onclick = () => openView('home');
-    $('btn-to-kahoot').onclick = () => { location.href = (location.hostname.includes('vercel.app') ? '/yarisma' : './yarisma.html') + location.search; };
+    $('btn-to-quiz').onclick = () => { location.href = (location.hostname.includes('vercel.app') ? '/yarisma' : './yarisma.html') + location.search; };
     $('btn-back-aladdin').onclick = () => {
       if (isEmbedded) { try { window.parent.postMessage({ type: 'aladdin-close-quiz' }, '*'); } catch {} }
       else location.href = './';
