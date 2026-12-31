@@ -1888,9 +1888,11 @@
       }
     }
 
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch {} }
+    const goWordwall = () => { stopAllTimers(); location.href = (location.hostname.includes('vercel.app') ? '/etkinlikler' : './etkinlikler.html') + location.search; };
     $('btn-nav-home').onclick = () => { stopAllTimers(); host = null; stu = null; showView('view-home'); };
-    $('btn-nav-wordwall').onclick = () => { stopAllTimers(); location.href = './etkinlikler.html' + location.search; };
-    $('btn-open-wordwall').onclick = () => { stopAllTimers(); location.href = './etkinlikler.html' + location.search; };
+    $('btn-nav-wordwall').onclick = goWordwall;
+    $('btn-open-wordwall').onclick = goWordwall;
     $('btn-nav-editor').onclick = openEditorGuarded;
     $('btn-open-editor-2').onclick = openEditorGuarded;
     $('btn-tauth-ok').onclick = submitTeacherCode;

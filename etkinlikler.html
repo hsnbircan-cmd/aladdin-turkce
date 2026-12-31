@@ -1136,9 +1136,10 @@
     };
 
     // ==================== GLOBAL BUTTONS ====================
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch {} }
     $('btn-sound').onclick = () => { soundOn = !soundOn; $('btn-sound').textContent = soundOn ? '🔊 Ses Açık' : '🔇 Ses Kapalı'; };
     $('btn-home').onclick = () => openView('home');
-    $('btn-to-kahoot').onclick = () => { location.href = './yarisma.html' + location.search; };
+    $('btn-to-kahoot').onclick = () => { location.href = (location.hostname.includes('vercel.app') ? '/yarisma' : './yarisma.html') + location.search; };
     $('btn-back-aladdin').onclick = () => {
       if (isEmbedded) { try { window.parent.postMessage({ type: 'aladdin-close-quiz' }, '*'); } catch {} }
       else location.href = './';
